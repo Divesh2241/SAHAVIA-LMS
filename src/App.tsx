@@ -7,6 +7,7 @@ import { useApp } from '@/store/AppContext';
 
 // TMS (Tuition Management System — 100 students, Classes 11–12)
 import { TmsShell } from '@/components/tms/TmsShell';
+import { TmsMobileApp } from '@/components/tms/TmsMobileApp';
 import { TmsDashboardPage } from '@/pages/tms/TmsDashboardPage';
 import { TmsAttendancePage } from '@/pages/tms/TmsAttendancePage';
 import { TmsFeesPage } from '@/pages/tms/TmsFeesPage';
@@ -70,6 +71,16 @@ export const App: React.FC = () => {
     <Routes>
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<LoginPage />} />
+
+      {/* Dedicated Fullscreen Mobile App View (ideal for direct phone links!) */}
+      <Route
+        path="/tms/mobile"
+        element={
+          <div className="h-screen w-screen overflow-hidden">
+            <TmsMobileApp />
+          </div>
+        }
+      />
 
       {/* TMS — TUITION MANAGEMENT SYSTEM (B.S. Academy Recommended: 100 Students, Classes 11–12) */}
       <Route path="/tms" element={<TmsShell />}>

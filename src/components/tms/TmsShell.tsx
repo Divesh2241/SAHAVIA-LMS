@@ -10,12 +10,14 @@ import {
   LogOut,
   Menu,
   RotateCcw,
+  Smartphone,
   Users,
   Video,
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { SahaviaMark } from '@/components/shared/StudioPrimitives';
+import { TmsMobileApp } from '@/components/tms/TmsMobileApp';
 import { useTms } from '@/store/TmsContext';
 import { useApp } from '@/store/AppContext';
 import { TmsRole } from '@/data/tmsSeed';
@@ -62,6 +64,9 @@ export const TmsShell: React.FC = () => {
   const { loginAsRole } = useApp();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [phonePreviewOpen, setPhonePreviewOpen] = useState(false);
+  const [spinKey, setSpinKey] = useState(0);
+  const [fullScreenMobile, setFullScreenMobile] = useState(false);
 
   const navItems = TMS_NAV[state.activeRole];
   const userInfo = ROLE_LABELS[state.activeRole];
@@ -195,6 +200,18 @@ export const TmsShell: React.FC = () => {
               ))}
             </div>
             <button
+              onClick={() => {
+                setSpinKey((k) => k + 1);
+                setFullScreenMobile(false);
+                setPhonePreviewOpen(true);
+              }}
+              className="h-8 px-2.5 rounded-md bg-[#7A1648] hover:bg-[#5F1038] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-subtle transition-colors"
+              title="Open animated interactive Mobile App View"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Mobile View</span>
+            </button>
+            <button
               onClick={resetTms}
               className="h-8 px-2.5 rounded-md border border-border bg-surface hover:bg-surface-muted text-xs font-medium inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
               title="Reset 100-student demo"
@@ -224,6 +241,66 @@ export const TmsShell: React.FC = () => {
           <Outlet />
         </main>
       </div>
+
+      {/* 3D Animated Mobile App Preview Overlay (Bezel on Desktop, Fullscreen on Phone!) */}
+      {phonePreviewOpen && (
+        <div
+          className={cn(
+            'fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0E1218]/80 backdrop-blur-sm',
+            fullScreenMobile ? 'p-0' : 'p-0 sm:p-6'
+          )}
+          onClick={() => setPhonePreviewOpen(false)}
+        >
+          {/* Floating Desktop Controls */}
+          {!fullScreenMobile && (
+            <div
+              className="hidden sm:flex items-center gap-2 mb-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-3 py-1.5 text-xs text-white"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span className="font-semibold text-[#DAA12E]">Live Mobile App Preview</span>
+              <span className="opacity-40">|</span>
+              <button
+                onClick={() => setSpinKey((k) => k + 1)}
+                className="px-2 py-0.5 rounded-full hover:bg-white/15 inline-flex items-center gap-1"
+              >
+                <RotateCcw className="h-3 w-3" /> Replay Spin
+              </button>
+              <button
+                onClick={() => setFullScreenMobile(true)}
+                className="px-2 py-0.5 rounded-full hover:bg-white/15"
+              >
+                Full Screen
+              </button>
+              <button
+                onClick={() => setPhonePreviewOpen(false)}
+                className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 font-semibold"
+              >
+                Exit
+              </button>
+            </div>
+          )}
+
+          {/* Phone Frame (edge-to-edge on small screens or fullscreen mode!) */}
+          <div
+            key={spinKey}
+            onClick={(e) => e.stopPropagation()}
+            className={cn(
+              'overflow-hidden flex flex-col',
+              fullScreenMobile
+                ? 'w-full h-full rounded-none border-0'
+                : 'w-full h-full sm:w-[375px] sm:h-[760px] sm:max-h-[86vh] sm:rounded-[44px] sm:border-[10px] sm:border-[#0B0E14] sm:ring-1 sm:ring-white/25 sm:shadow-[0_32px_80px_rgba(0,0,0,0.6)] phone-spin-in relative'
+            )}
+          >
+            {/* Dynamic Island Notch (desktop bezel only) */}
+            {!fullScreenMobile && (
+              <div className="hidden sm:flex absolute top-2 left-1/2 -translate-x-1/2 z-20 w-24 h-5 rounded-full bg-[#0B0E14] items-center justify-end pr-2 pointer-events-none">
+                <span className="h-2 w-2 rounded-full bg-[#1C2433] border border-white/10" />
+              </div>
+            )}
+            <TmsMobileApp onClose={() => setPhonePreviewOpen(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

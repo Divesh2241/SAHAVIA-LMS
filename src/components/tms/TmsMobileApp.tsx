@@ -1,0 +1,552 @@
+import React, { useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  Bell,
+  BellRing,
+  BookOpen,
+  CalendarCheck,
+  CheckCircle2,
+  Home,
+  IndianRupee,
+  Lock,
+  Play,
+  Share2,
+  Wifi,
+  XCircle,
+} from 'lucide-react';
+import { useTms } from '@/store/TmsContext';
+import { TMS_CALENDAR_DAYS, TMS_TODAY, TmsAttendanceStatus, TmsRole } from '@/data/tmsSeed';
+import { cn, computeGrade, formatINR } from '@/lib/utils';
+import { toast } from 'sonner';
+
+type MobileTab = 'home' | 'attendance' | 'fees' | 'study' | 'notices';
+
+export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) => {
+  const {
+    state,
+    setRole,
+    markAttendance,
+    shareAbsenteesWithParents,
+    recordFeePayment,
+    sendFeeReminder,
+    submitHomework,
+    submitParentLeave,
+    reviewLeave,
+  } = useTms();
+
+  const [tab, setTab] = useState<MobileTab>('home');
+  const [date, setDate] = useState(TMS_TODAY);
+  const [batchFilter, setBatchFilter] = useState('batch-12-com');
+  const [leaveReason, setLeaveReason] = useState('');
+
+  const role = state.activeRole;
+  const student = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
+
+  const tabsByRole: Record<TmsRole, { key: MobileTab; label: string; icon: React.FC<{ className?: string }> }[]> = {
+    admin: [
+      { key: 'home', label: 'Home', icon: Home },
+      { key: 'attendance', label: 'Attend', icon: CalendarCheck },
+      { key: 'fees', label: 'Fees', icon: IndianRupee },
+      { key: 'study', label: 'Study', icon: BookOpen },
+      { key: 'notices', label: 'Notices', icon: Bell },
+    ],
+    teacher: [
+      { key: 'home', label: 'Home', icon: Home },
+      { key: 'attendance', label: 'Attend', icon: CalendarCheck },
+      { key: 'fees', label: 'Fees', icon: IndianRupee },
+      { key: 'study', label: 'Study', icon: BookOpen },
+      { key: 'notices', label: 'Notices', icon: Bell },
+    ],
+    student: [
+      { key: 'home', label: 'Home', icon: Home },
+      { key: 'study', label: 'Study', icon: BookOpen },
+      { key: 'notices', label: 'Notices', icon: Bell },
+    ],
+    parent: [
+      { key: 'home', label: 'Home', icon: Home },
+      { key: 'fees', label: 'Fees', icon: IndianRupee },
+      { key: 'study', label: 'Study', icon: BookOpen },
+      { key: 'notices', label: 'Leave', icon: Bell },
+    ],
+  };
+
+  const navTabs = tabsByRole[role];
+  const activeTab = navTabs.some((t) => t.key === tab) ? tab : 'home';
+
+  const absentees = useMemo(
+    () =>
+      state.attendance
+        .filter((a) => a.date === date && a.status === 'absent')
+        .map((a) => ({ entry: a, stu: state.students.find((s) => s.id === a.studentId)! }))
+        .filter((x) => Boolean(x.stu)),
+    [state.attendance, state.students, date]
+  );
+
+  const presentToday = state.attendance.filter((a) => a.date === TMS_TODAY && (a.status === 'present' || a.status === 'late')).length;
+  const feesCollected = state.students.reduce((a, s) => a + s.feePaid, 0);
+  const feesExpected = state.students.reduce((a, s) => a + s.monthlyFee, 0);
+  const myToday = state.attendance.find((a) => a.studentId === student.id && a.date === TMS_TODAY);
+
+  const istTime = new Date().toLocaleTimeString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
+  return (
+    <div className="flex flex-col h-full w-full bg-[#F5F6F8] text-[#1B212D] overflow-hidden select-none sm:select-auto">
+      {/* Native Status Bar */}
+      <div className="h-7 px-5 bg-[#171C26] text-white flex items-center justify-between text-[11px] font-semibold shrink-0">
+        <span>{istTime}</span>
+        <div className="flex items-center gap-1.5 text-[10px]">
+          <Wifi className="h-3 w-3" />
+          <span>5G</span>
+          <span className="inline-block w-5 h-2.5 rounded-[3px] border border-white/70 p-[1px]">
+            <span className="block h-full w-4/5 rounded-[1px] bg-emerald-400" />
+          </span>
+        </div>
+      </div>
+
+      {/* App Header */}
+      <div className="px-4 py-2.5 bg-[#171C26] text-white border-b-2 border-[#C58B16] shrink-0 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <img src="/bs-academy-logo.png" alt="B.S. Academy" className="h-7 w-7 rounded-full bg-white p-0.5 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-xs font-bold leading-tight truncate">B.S. Academy Karnal</div>
+              <div className="text-[10px] text-slate-300 truncate">TMS Mobile App · Demo</div>
+            </div>
+          </div>
+          {onClose && (
+            <button onClick={onClose} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white">
+              Close
+            </button>
+          )}
+        </div>
+
+        {/* Live Role Switcher inside Mobile App */}
+        <div className="grid grid-cols-4 gap-1 bg-white/10 p-0.5 rounded-md">
+          {(['admin', 'teacher', 'student', 'parent'] as TmsRole[]).map((r) => (
+            <button
+              key={r}
+              onClick={() => {
+                setRole(r);
+                setTab('home');
+              }}
+              className={cn(
+                'py-1 rounded text-[10px] font-semibold capitalize transition-colors',
+                role === r ? 'bg-[#C58B16] text-[#12151D]' : 'text-slate-200 hover:bg-white/10'
+              )}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Scrollable Screen Body */}
+      <div className="flex-1 overflow-y-auto mobile-scroll p-3.5 space-y-3">
+        {/* ==================== HOME ==================== */}
+        {activeTab === 'home' && (
+          <>
+            <div className="rounded-lg bg-[#1E2430] text-white p-3.5">
+              <div className="text-[10px] uppercase tracking-wider text-[#DAA12E] font-semibold">
+                {role === 'admin' ? 'Owner View' : role === 'teacher' ? 'Teacher View' : role === 'student' ? 'Student View' : 'Parent View'}
+              </div>
+              <div className="text-base font-bold mt-0.5">
+                {role === 'admin' ? 'Hi, Director' : role === 'teacher' ? 'Hi, Ashish Rathi' : role === 'student' ? 'Hi, Aarav Gupta' : 'Hi, Sunita Gupta'}
+              </div>
+              <div className="text-[11px] text-slate-300 mt-0.5">
+                {role === 'student' || role === 'parent'
+                  ? `Class 12-COM · Roll #18 · Today: ${myToday?.status || 'pending'}${myToday?.arrivalTime ? ` (${myToday.arrivalTime})` : ''}`
+                  : `${state.students.length} students · Classes 11–12`}
+              </div>
+            </div>
+
+            {(role === 'admin' || role === 'teacher') && (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <button onClick={() => setTab('attendance')} className="bg-white border border-slate-200 rounded-lg p-3 text-left">
+                    <div className="text-[10px] text-slate-500 font-medium">Present Today</div>
+                    <div className="text-xl font-bold text-[#1B6B46] mt-0.5 tabular-nums">{presentToday}/100</div>
+                    <div className="text-[10px] text-slate-500">{absentees.length} absent</div>
+                  </button>
+                  <button onClick={() => setTab('fees')} className="bg-white border border-slate-200 rounded-lg p-3 text-left">
+                    <div className="text-[10px] text-slate-500 font-medium">Fees Aayi</div>
+                    <div className="text-lg font-bold text-[#1E2430] mt-0.5 tabular-nums">{formatINR(feesCollected)}</div>
+                    <div className="text-[10px] text-[#B42318]">Due {formatINR(feesExpected - feesCollected)}</div>
+                  </button>
+                </div>
+
+                {/* Top Absentee Calendar Strip */}
+                <div className="bg-white border border-red-200 rounded-lg p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#B42318] flex items-center gap-1">
+                      <AlertTriangle className="h-3.5 w-3.5" /> Absentees ({absentees.length})
+                    </span>
+                    {absentees.length > 0 && (
+                      <button
+                        onClick={() => shareAbsenteesWithParents(date, absentees.map((x) => x.stu.id))}
+                        className="text-[10px] font-semibold px-2 py-1 rounded bg-[#B42318] text-white inline-flex items-center gap-1"
+                      >
+                        <Share2 className="h-2.5 w-2.5" /> Share All
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-6 gap-1">
+                    {TMS_CALENDAR_DAYS.map((d) => {
+                      const cnt = state.attendance.filter((a) => a.date === d.date && a.status === 'absent').length;
+                      const active = d.date === date;
+                      return (
+                        <button
+                          key={d.date}
+                          onClick={() => setDate(d.date)}
+                          className={cn(
+                            'py-1.5 rounded border text-center',
+                            active ? 'bg-[#1E2430] text-white border-[#1E2430]' : 'bg-slate-50 border-slate-200'
+                          )}
+                        >
+                          <div className="text-[9px] opacity-75">{d.label}</div>
+                          <div className="text-xs font-bold leading-none mt-0.5">{d.day}</div>
+                          <div className={cn('text-[9px] font-semibold mt-0.5', active ? 'text-[#DAA12E]' : 'text-[#B42318]')}>{cnt}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-1.5 pt-1">
+                    {absentees.slice(0, 4).map(({ stu, entry }) => (
+                      <div key={stu.id} className="flex items-center justify-between text-[11px] bg-red-50/70 rounded px-2.5 py-1.5 border border-red-100">
+                        <span className="font-medium truncate">{stu.fullName}</span>
+                        {entry.sharedWithParent ? (
+                          <span className="text-[10px] text-[#1B6B46] font-semibold shrink-0">✓ Shared</span>
+                        ) : (
+                          <button
+                            onClick={() => shareAbsenteesWithParents(date, [stu.id])}
+                            className="text-[10px] text-[#B42318] font-bold shrink-0"
+                          >
+                            Share →
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {(role === 'student' || role === 'parent') && (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-white border border-slate-200 rounded-lg p-3">
+                    <div className="text-[10px] text-slate-500">Arrival Time</div>
+                    <div className="text-sm font-bold text-[#1B6B46] mt-0.5">{myToday?.arrivalTime || 'Absent / Pending'}</div>
+                    <div className="text-[10px] text-slate-500 capitalize">Status: {myToday?.status || '—'}</div>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-lg p-3">
+                    <div className="text-[10px] text-slate-500">Fees Aayi?</div>
+                    <div className={cn('text-sm font-bold mt-0.5', student.feeStatus === 'paid' ? 'text-[#1B6B46]' : 'text-[#B42318]')}>
+                      {student.feeStatus === 'paid' ? '✓ Paid' : formatINR(student.monthlyFee - student.feePaid)}
+                    </div>
+                    <div className="text-[10px] text-slate-500 capitalize">{student.feeStatus}</div>
+                  </div>
+                </div>
+
+                {role === 'student' && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                    <span>Leave sirf Parent login se hi apply hoti hai.</span>
+                  </div>
+                )}
+
+                <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                  <div className="text-xs font-bold">Recent Updates</div>
+                  {state.notices.slice(0, 2).map((n) => (
+                    <div key={n.id} className="text-[11px] border-t border-slate-100 pt-1.5">
+                      <div className="font-semibold">{n.title}</div>
+                      <div className="text-slate-500 line-clamp-2">{n.body}</div>
+                    </div>
+                  ))}
+                  {role === 'parent' && state.alerts.filter((a) => a.studentId === student.id).slice(0, 2).map((a) => (
+                    <div key={a.id} className="text-[11px] bg-red-50/60 border border-red-100 rounded p-2">
+                      <div className="font-semibold text-[#B42318] capitalize">{a.type} Alert · {a.channel}</div>
+                      <div className="text-slate-700 mt-0.5">{a.message}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+
+        {/* ==================== ATTENDANCE (Teacher / Admin) ==================== */}
+        {activeTab === 'attendance' && (role === 'admin' || role === 'teacher') && (
+          <div className="space-y-2.5">
+            <div className="flex gap-1 overflow-x-auto pb-1">
+              {state.batches.map((b) => (
+                <button
+                  key={b.id}
+                  onClick={() => setBatchFilter(b.id)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border',
+                    batchFilter === b.id ? 'bg-[#1E2430] text-white border-[#1E2430]' : 'bg-white text-slate-600 border-slate-200'
+                  )}
+                >
+                  {b.code}
+                </button>
+              ))}
+            </div>
+
+            {state.students
+              .filter((s) => s.batchId === batchFilter)
+              .map((stu) => {
+                const entry = state.attendance.find((a) => a.studentId === stu.id && a.date === date);
+                const cur: TmsAttendanceStatus = entry?.status || 'present';
+                return (
+                  <div key={stu.id} className="bg-white border border-slate-200 rounded-lg p-2.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">#{stu.rollNo} {stu.fullName}</div>
+                        <div className="text-[10px] text-slate-500">
+                          {entry?.arrivalTime ? `Arrived: ${entry.arrivalTime}` : 'No arrival time'}
+                        </div>
+                      </div>
+                      <span className={cn(
+                        'text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0',
+                        stu.feeStatus === 'paid' ? 'bg-emerald-50 text-[#1B6B46]' : 'bg-amber-50 text-amber-800'
+                      )}>
+                        {stu.feeStatus === 'paid' ? 'Fees Aayi' : `Due ${formatINR(stu.monthlyFee - stu.feePaid)}`}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1">
+                      {(['present', 'absent', 'late', 'leave'] as TmsAttendanceStatus[]).map((st) => (
+                        <button
+                          key={st}
+                          onClick={() => markAttendance(stu.id, date, st)}
+                          className={cn(
+                            'py-1 rounded text-[10px] font-semibold capitalize border',
+                            cur === st
+                              ? st === 'present'
+                                ? 'bg-[#1B6B46] text-white border-[#1B6B46]'
+                                : st === 'absent'
+                                  ? 'bg-[#B42318] text-white border-[#B42318]'
+                                  : st === 'late'
+                                    ? 'bg-[#A3700B] text-white border-[#A3700B]'
+                                    : 'bg-[#344054] text-white border-[#344054]'
+                              : 'bg-slate-50 text-slate-600 border-slate-200'
+                          )}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+
+        {/* ==================== FEES AAYI ==================== */}
+        {activeTab === 'fees' && (
+          <div className="space-y-2.5">
+            {(role === 'parent'
+              ? state.students.filter((s) => s.id === student.id)
+              : state.students.filter((s) => s.feeStatus !== 'paid').slice(0, 12)
+            ).map((stu) => {
+              const bal = Math.max(0, stu.monthlyFee - stu.feePaid);
+              return (
+                <div key={stu.id} className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-bold">{stu.fullName}</div>
+                      <div className="text-[10px] text-slate-500">{stu.parentName} · {stu.parentPhone}</div>
+                    </div>
+                    <span className={cn(
+                      'text-[10px] font-bold px-2 py-0.5 rounded',
+                      stu.feeStatus === 'paid' ? 'bg-emerald-50 text-[#1B6B46]' : 'bg-red-50 text-[#B42318]'
+                    )}>
+                      {stu.feeStatus === 'paid' ? '✓ Paid' : formatINR(bal)}
+                    </span>
+                  </div>
+                  {bal > 0 && (
+                    <div className="flex gap-1.5">
+                      {(role === 'admin' || role === 'teacher') && (
+                        <button
+                          onClick={() => sendFeeReminder(stu.id)}
+                          className="flex-1 py-1.5 rounded border border-slate-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 hover:bg-slate-50"
+                        >
+                          <BellRing className="h-3 w-3 text-[#C58B16]" /> Remind
+                        </button>
+                      )}
+                      <button
+                        onClick={() => recordFeePayment(stu.id, bal, role === 'parent' ? 'UPI (Demo)' : 'Cash')}
+                        className="flex-1 py-1.5 rounded bg-[#1B6B46] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
+                      >
+                        <CheckCircle2 className="h-3 w-3" /> {role === 'parent' ? 'Pay Demo' : 'Mark Paid'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ==================== STUDY (HW, Marks, Video, Notes) ==================== */}
+        {activeTab === 'study' && (
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-slate-700">Homework</div>
+            {state.homework.slice(0, 3).map((hw) => {
+              const sub = state.submissions.find((s) => s.homeworkId === hw.id && s.studentId === student.id);
+              return (
+                <div key={hw.id} className="bg-white border border-slate-200 rounded-lg p-3 text-[11px] space-y-1.5">
+                  <div className="font-bold text-xs">{hw.title}</div>
+                  <div className="text-slate-500">{hw.subject} · Due {hw.dueDate}</div>
+                  {role === 'student' && (
+                    sub?.submitted ? (
+                      <span className="inline-block text-[10px] font-semibold text-[#1B6B46]">✓ Submitted</span>
+                    ) : (
+                      <button
+                        onClick={() => submitHomework(hw.id, student.id, 'Submitted via Mobile App')}
+                        className="px-2.5 py-1 rounded bg-[#1E2430] text-white text-[10px] font-semibold"
+                      >
+                        Mark Submitted
+                      </button>
+                    )
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="text-xs font-bold text-slate-700 pt-1">Results</div>
+            {state.results.slice(0, 2).map((r) => {
+              const score = r.marks[student.id];
+              const pct = score !== undefined ? Math.round((score / r.maxMarks) * 100) : 0;
+              return (
+                <div key={r.id} className="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="font-bold">{r.testTitle}</div>
+                    <div className="text-[10px] text-slate-500">{r.subject} · {r.date}</div>
+                  </div>
+                  {score !== undefined && (
+                    <div className="text-right">
+                      <div className="font-bold">{score}/{r.maxMarks}</div>
+                      <div className="text-[10px] text-[#1B6B46] font-semibold">{computeGrade(pct).grade}</div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="text-xs font-bold text-slate-700 pt-1">Missed Class Video &amp; Notes</div>
+            {state.media.slice(0, 3).map((m) => (
+              <div key={m.id} className="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between gap-2 text-xs">
+                <div className="min-w-0">
+                  <div className="font-bold truncate">{m.title}</div>
+                  <div className="text-[10px] text-slate-500">{m.timingOrSize}</div>
+                </div>
+                <button
+                  onClick={() => toast.success(`Opening demo ${m.kind}: ${m.title}`)}
+                  className="px-2.5 py-1 rounded bg-[#7A1648] text-white text-[10px] font-semibold inline-flex items-center gap-1 shrink-0"
+                >
+                  <Play className="h-2.5 w-2.5" /> Open
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ==================== NOTICES & PARENT-ONLY LEAVE ==================== */}
+        {activeTab === 'notices' && (
+          <div className="space-y-3">
+            {role === 'student' && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-900 flex items-start gap-2">
+                <Lock className="h-4 w-4 shrink-0 mt-0.5" />
+                <span><strong>Locked:</strong> Leave request sirf Parent portal se hi bheji ja sakti hai.</span>
+              </div>
+            )}
+
+            {role === 'parent' && (
+              <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                <div className="text-xs font-bold">Apply Leave (Parent Only)</div>
+                <textarea
+                  value={leaveReason}
+                  onChange={(e) => setLeaveReason(e.target.value)}
+                  placeholder="Write leave reason..."
+                  className="w-full rounded border border-slate-200 p-2 text-xs min-h-[60px] focus:outline-none focus:ring-1 focus:ring-[#1E2430]"
+                />
+                <button
+                  onClick={() => {
+                    if (!leaveReason.trim()) return;
+                    submitParentLeave({ studentId: student.id, fromDate: TMS_TODAY, toDate: TMS_TODAY, reason: leaveReason.trim() });
+                    setLeaveReason('');
+                  }}
+                  className="w-full py-2 rounded bg-[#1E2430] text-white text-xs font-semibold"
+                >
+                  Submit Leave Request
+                </button>
+              </div>
+            )}
+
+            {(role === 'admin' || role === 'teacher') && state.leaves.map((l) => {
+              const stu = state.students.find((s) => s.id === l.studentId);
+              return (
+                <div key={l.id} className="bg-white border border-slate-200 rounded-lg p-3 text-xs space-y-1.5">
+                  <div className="flex justify-between">
+                    <span className="font-bold">{stu?.fullName}</span>
+                    <span className="text-[10px] font-semibold uppercase text-slate-500">{l.status}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-600">{l.reason}</div>
+                  {l.status === 'pending' && (
+                    <div className="flex gap-1.5">
+                      <button onClick={() => reviewLeave(l.id, true)} className="flex-1 py-1 rounded bg-[#1B6B46] text-white text-[10px] font-semibold inline-flex items-center justify-center gap-1">
+                        <CheckCircle2 className="h-3 w-3" /> Approve
+                      </button>
+                      <button onClick={() => reviewLeave(l.id, false)} className="flex-1 py-1 rounded border border-slate-200 text-[#B42318] text-[10px] font-semibold inline-flex items-center justify-center gap-1">
+                        <XCircle className="h-3 w-3" /> Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="text-xs font-bold text-slate-700 pt-1">Admin Notices</div>
+            {state.notices.map((n) => (
+              <div key={n.id} className="bg-white border border-slate-200 rounded-lg p-3 text-[11px] space-y-1">
+                <div className="font-bold text-xs">{n.title}</div>
+                <div className="text-slate-600">{n.body}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Native Mobile Bottom Tab Bar */}
+      <div className="h-14 bg-white border-t border-slate-200 grid shrink-0" style={{ gridTemplateColumns: `repeat(${navTabs.length}, 1fr)` }}>
+        {navTabs.map((t) => {
+          const Icon = t.icon;
+          const active = activeTab === t.key;
+          return (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={cn(
+                'flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors',
+                active ? 'text-[#7A1648]' : 'text-slate-400 hover:text-slate-600'
+              )}
+            >
+              <Icon className={cn('h-4 w-4', active && 'stroke-[2.5]')} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Home Indicator Bar */}
+      <div className="h-4 bg-white flex items-center justify-center shrink-0">
+        <div className="w-28 h-1 rounded-full bg-slate-300" />
+      </div>
+    </div>
+  );
+};
