@@ -93,14 +93,16 @@ export const AdminDashboard: React.FC = () => {
     ];
   }, [state.feeInvoices]);
 
-  // Chart 2: Attendance Trend across last 10 dates
+  // Chart 2: Attendance Trend across last 8 dates (clean human readable labels!)
   const attTrend = useMemo(() => {
-    const dates = Array.from(new Set(state.attendanceRecords.map((r) => r.date))).sort().slice(-10);
+    const dates = Array.from(new Set(state.attendanceRecords.map((r) => r.date))).sort().slice(-8);
     return dates.map((d) => {
       const rows = state.attendanceRecords.filter((r) => r.date === d);
       const ok = rows.filter((r) => r.status === 'present' || r.status === 'late').length;
       const pct = rows.length ? Math.round((ok / rows.length) * 100) : 0;
-      return { date: d.slice(5), attendance: pct, absent: rows.filter((r) => r.status === 'absent').length };
+      const dt = new Date(`${d}T00:00:00`);
+      const label = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      return { date: label, attendance: pct, absent: rows.filter((r) => r.status === 'absent').length };
     });
   }, [state.attendanceRecords]);
 
@@ -154,7 +156,7 @@ export const AdminDashboard: React.FC = () => {
     });
   }, [state.batches, state.syllabus, state.exams, state.examMarks, state.students]);
 
-  const barColors = ['#0E1A3F', '#1D2F6B', '#7E1946', '#C98A12', '#1D6B4B', '#2F468D', '#981F55', '#A66F0B'];
+  const barColors = ['#1E2430', '#344054', '#7A1648', '#C58B16', '#1B6B46', '#475467', '#981F5B', '#A3700B'];
 
   return (
     <div className="space-y-6">
@@ -260,21 +262,25 @@ export const AdminDashboard: React.FC = () => {
             </div>
             <Badge tone="gold">Live Sync</Badge>
           </CardHeader>
-          <CardContent className="h-[270px]">
+          <CardContent className="h-[275px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={feeTrend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <BarChart data={feeTrend} margin={{ top: 10, right: 12, left: 6, bottom: 4 }} barGap={4}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} dy={4} />
                 <YAxis
+                  width={52}
                   tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
                 />
-                <Tooltip content={<LedgerTooltip format="inr" />} />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="collected" name="Collected" fill="#0E1A3F" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="pending" name="Pending" fill="#C98A12" radius={[3, 3, 0, 0]} />
+                <Tooltip
+                  content={<LedgerTooltip format="inr" />}
+                  cursor={{ fill: 'rgba(30, 36, 48, 0.045)', radius: 4 }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="square" iconSize={9} />
+                <Bar dataKey="collected" name="Collected" fill="#1E2430" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="pending" name="Pending" fill="#C58B16" radius={[4, 4, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -284,24 +290,35 @@ export const AdminDashboard: React.FC = () => {
           <CardHeader>
             <div>
               <CardTitle>Campus Attendance Trend</CardTitle>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Daily present + late % across last 10 sessions</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Daily present + late % across last 8 teaching days</p>
             </div>
             <Badge tone="success">QR + Roster</Badge>
           </CardHeader>
-          <CardContent className="h-[270px]">
+          <CardContent className="h-[275px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={attTrend} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <AreaChart data={attTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="attFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1D6B4B" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#1D6B4B" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#1B6B46" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#1B6B46" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
-                <YAxis domain={[70, 100]} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                <Tooltip content={<LedgerTooltip format="pct" />} />
-                <Area type="monotone" dataKey="attendance" name="Attendance" stroke="#1D6B4B" strokeWidth={2} fill="url(#attFill)" />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} dy={4} interval="preserveStartEnd" />
+                <YAxis
+                  width={42}
+                  domain={[70, 100]}
+                  ticks={[70, 80, 90, 100]}
+                  tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `${v}%`}
+                />
+                <Tooltip
+                  content={<LedgerTooltip format="pct" />}
+                  cursor={{ stroke: '#98A2B3', strokeWidth: 1, strokeDasharray: '3 3' }}
+                />
+                <Area type="monotone" dataKey="attendance" name="Attendance" stroke="#1B6B46" strokeWidth={2.2} fill="url(#attFill)" activeDot={{ r: 4, fill: '#1B6B46', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -323,8 +340,11 @@ export const AdminDashboard: React.FC = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
                 <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                 <YAxis dataKey="subject" type="category" width={108} tick={{ fontSize: 11, fill: 'hsl(var(--foreground))' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<LedgerTooltip format="pct" />} />
-                <Bar dataKey="avg" name="Avg Score" radius={[0, 3, 3, 0]}>
+                <Tooltip
+                  content={<LedgerTooltip format="pct" />}
+                  cursor={{ fill: 'rgba(30, 36, 48, 0.045)' }}
+                />
+                <Bar dataKey="avg" name="Avg Score" radius={[0, 4, 4, 0]} maxBarSize={22}>
                   {subjectPerf.map((_, i) => (
                     <Cell key={i} fill={barColors[i % barColors.length]} />
                   ))}
@@ -343,18 +363,21 @@ export const AdminDashboard: React.FC = () => {
           </CardHeader>
           <CardContent className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={enrollmentTrend} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+              <AreaChart data={enrollmentTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="enrFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7E1946" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#7E1946" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#7A1648" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#7A1648" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="quarter" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<LedgerTooltip format="count" />} />
-                <Area type="monotone" dataKey="students" name="Students" stroke="#7E1946" strokeWidth={2.2} fill="url(#enrFill)" />
+                <XAxis dataKey="quarter" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} dy={4} />
+                <YAxis width={38} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
+                <Tooltip
+                  content={<LedgerTooltip format="count" />}
+                  cursor={{ stroke: '#98A2B3', strokeWidth: 1, strokeDasharray: '3 3' }}
+                />
+                <Area type="monotone" dataKey="students" name="Students" stroke="#7A1648" strokeWidth={2.2} fill="url(#enrFill)" activeDot={{ r: 4, fill: '#7A1648', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>

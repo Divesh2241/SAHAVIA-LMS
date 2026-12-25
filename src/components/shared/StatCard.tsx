@@ -37,14 +37,14 @@ export const StatCard: React.FC<{
     >
       <div className={cn('absolute top-0 left-0 right-0 h-[2px]', accentStrip[accent])} />
       <div className="flex items-start justify-between gap-2">
-        <div className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">{label}</div>
+        <div className="text-xs font-medium text-muted-foreground">{label}</div>
         {icon && <div className="text-muted-foreground/75 shrink-0">{icon}</div>}
       </div>
       <div className="mt-2 flex items-baseline gap-2">
-        <span className="font-display text-[26px] leading-none font-semibold tracking-tight text-foreground tabular-nums">{value}</span>
-        {trend && <span className={cn('font-mono text-[10px] font-semibold tabular-nums', trendClass)}>{trend}</span>}
+        <span className="font-display text-2xl leading-tight font-bold tracking-tight text-foreground tabular-nums">{value}</span>
+        {trend && <span className={cn('text-xs font-semibold tabular-nums', trendClass)}>{trend}</span>}
       </div>
-      {hint && <div className="mt-1.5 text-[11px] text-muted-foreground truncate">{hint}</div>}
+      {hint && <div className="mt-1 text-xs text-muted-foreground truncate">{hint}</div>}
     </div>
   );
 };

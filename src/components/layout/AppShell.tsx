@@ -32,7 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
-import { LiveIstClock, PulseDot, SahaviaMark } from '@/components/shared/StudioPrimitives';
+import { LiveIstClock, SahaviaMark } from '@/components/shared/StudioPrimitives';
 import { Button } from '@/components/ui';
 import { useApp } from '@/store/AppContext';
 import { UserRole } from '@/types/domain';
@@ -202,22 +202,23 @@ export const AppShell: React.FC = () => {
   const unread = getUnreadCount();
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full bg-surface border-r border-border">
+    <div className="flex flex-col h-full bg-[#171C26] text-slate-200 border-r border-white/10">
       {/* Brand Header */}
-      <div className="h-14 px-3.5 border-b border-border flex items-center justify-between gap-2 shrink-0">
+      <div className="h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <BrandLogo
           size="sm"
+          inverted
           showText={!collapsed || isMobile}
-          subtitle="Intelligent Campus OS"
+          subtitle="Campus Portal · AY 26–27"
         />
         {isMobile ? (
-          <button onClick={() => setMobileOpen(false)} className="p-1 rounded hover:bg-surface-muted text-muted-foreground">
+          <button onClick={() => setMobileOpen(false)} className="p-1 rounded hover:bg-white/10 text-slate-400">
             <X className="h-4 w-4" />
           </button>
         ) : (
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className="p-1 rounded-md hover:bg-surface-muted text-muted-foreground hidden lg:inline-flex"
+            className="p-1 rounded-md hover:bg-white/10 text-slate-400 hover:text-white hidden lg:inline-flex"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -230,7 +231,7 @@ export const AppShell: React.FC = () => {
         {navGroups.map((group) => (
           <div key={group.group}>
             {(!collapsed || isMobile) && (
-              <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/80">
+              <div className="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400/80">
                 {group.group}
               </div>
             )}
@@ -245,10 +246,10 @@ export const AppShell: React.FC = () => {
                     title={collapsed && !isMobile ? item.label : undefined}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13px] font-medium transition-colors',
+                        'flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[13.5px] font-medium transition-colors',
                         isActive
-                          ? 'rail-link-active bg-navy text-white dark:bg-gold dark:text-navy-950 shadow-subtle'
-                          : 'text-foreground/75 hover:bg-surface-muted hover:text-foreground',
+                          ? 'rail-link-active bg-white/[0.12] text-white font-semibold'
+                          : 'text-slate-300 hover:bg-white/[0.06] hover:text-white',
                         collapsed && !isMobile && 'justify-center px-2'
                       )
                     }
@@ -264,15 +265,15 @@ export const AppShell: React.FC = () => {
       </nav>
 
       {/* Bottom User Card & Sahavia Credit */}
-      <div className="p-2.5 border-t border-border shrink-0 space-y-2">
-        <div className={cn('flex items-center gap-2.5 p-2 rounded-md bg-surface-muted/60', collapsed && !isMobile && 'justify-center')}>
-          <div className="h-8 w-8 rounded-full bg-navy text-white dark:bg-gold dark:text-navy-950 flex items-center justify-center text-xs font-semibold shrink-0">
+      <div className="p-2.5 border-t border-white/10 shrink-0 space-y-2">
+        <div className={cn('flex items-center gap-2.5 p-2 rounded-md bg-white/[0.06]', collapsed && !isMobile && 'justify-center')}>
+          <div className="h-8 w-8 rounded-full bg-gold text-navy-950 flex items-center justify-center text-xs font-bold shrink-0">
             {getInitials(session.name)}
           </div>
           {(!collapsed || isMobile) && (
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-foreground truncate">{session.name}</div>
-              <div className="text-[10px] text-muted-foreground capitalize truncate">{session.role} Portal</div>
+              <div className="text-xs font-semibold text-white truncate">{session.name}</div>
+              <div className="text-[11px] text-slate-400 capitalize truncate">{session.role} Portal</div>
             </div>
           )}
           {(!collapsed || isMobile) && (
@@ -281,7 +282,7 @@ export const AppShell: React.FC = () => {
                 logout();
                 navigate('/login');
               }}
-              className="p-1.5 rounded hover:bg-surface text-muted-foreground hover:text-red-600 transition-colors"
+              className="p-1.5 rounded hover:bg-white/10 text-slate-400 hover:text-red-300 transition-colors"
               title="Sign out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -289,12 +290,12 @@ export const AppShell: React.FC = () => {
           )}
         </div>
         {(!collapsed || isMobile) && (
-          <div className="px-2 flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="px-2 flex items-center justify-between text-[11px] text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <SahaviaMark className="text-navy dark:text-gold" />
-              <span>Built by <strong className="text-foreground/85">Sahavia</strong></span>
+              <SahaviaMark className="text-slate-300" />
+              <span>Sahavia Campus OS</span>
             </span>
-            <span className="font-mono">v1.0</span>
+            <span>v1.0</span>
           </div>
         )}
       </div>
@@ -344,9 +345,8 @@ export const AppShell: React.FC = () => {
               <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-surface border border-border font-mono">⌘K</kbd>
             </button>
 
-            <span className="hidden md:inline-flex items-center gap-1.5 stamp-demo">
-              <PulseDot colorClass="bg-oxide text-oxide h-1.5 w-1.5" />
-              DEMO SANDBOX
+            <span className="hidden md:inline-flex items-center stamp-demo">
+              Demo Mode
             </span>
             <LiveIstClock className="hidden xl:inline-flex border-l border-border pl-2.5" />
           </div>

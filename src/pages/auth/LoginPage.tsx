@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
 import {
   AlertCircle,
   ArrowRight,
@@ -15,7 +14,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
-import { LiveIstClock, PulseDot, SahaviaMark } from '@/components/shared/StudioPrimitives';
+import { LiveIstClock, SahaviaMark } from '@/components/shared/StudioPrimitives';
 import { Badge, Button, Input, Label, Select, Tabs } from '@/components/ui';
 import { DEMO_ACCOUNTS } from '@/data/seed';
 import { useApp } from '@/store/AppContext';
@@ -73,20 +72,6 @@ export const LoginPage: React.FC = () => {
   const [regBatchId, setRegBatchId] = useState('batch-12-com');
   const [regLinkEmail, setRegLinkEmail] = useState('aarav.gupta@student.bsacademy.edu.in');
 
-  const [previewTick, setPreviewTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setPreviewTick((t) => (t + 1) % 3), 3600);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const previewEvents = [
-    { label: 'QR Verified', detail: 'Aarav Gupta (Roll #18) · 12-COM · Room 301', tone: 'text-emerald-300' },
-    { label: 'Parent Dispatch', detail: 'Gentle fee reminder queued · Invoice BSA-INV-4135', tone: 'text-amber-300' },
-    { label: 'Catch-Up Sync', detail: 'Goodwill Valuation quiz completed · 100%', tone: 'text-sky-300' },
-  ];
-  const liveEvent = previewEvents[previewTick];
-
   const selectRole = (role: UserRole) => {
     setSelectedRole(role);
     setEmail(DEMO_ACCOUNTS[role].email);
@@ -139,75 +124,63 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-background">
-      {/* Left Architectural Blueprint Showcase */}
+      {/* Left Institutional Panel */}
       <div className="lg:col-span-6 sahavia-blueprint text-white relative overflow-hidden flex flex-col justify-between p-8 sm:p-12 border-b-4 lg:border-b-0 lg:border-r-4 border-gold">
-        <span className="hidden sm:block absolute top-4 left-4 w-3 h-3 border-t border-l border-white/25" />
-        <span className="hidden sm:block absolute top-4 right-4 w-3 h-3 border-t border-r border-white/25" />
-        <span className="hidden sm:block absolute bottom-4 left-4 w-3 h-3 border-b border-l border-white/25" />
-        <span className="hidden sm:block absolute bottom-4 right-4 w-3 h-3 border-b border-r border-white/25" />
-
         <div className="relative z-10 flex items-center justify-between gap-4">
           <BrandLogo size="lg" inverted subtitle="Sector 7, Karnal · Haryana" />
           <div className="flex items-center gap-2.5">
-            <LiveIstClock className="hidden sm:inline text-white/60" />
-            <span className="font-mono text-[10px] font-semibold tracking-[0.1em] uppercase px-2 py-1 rounded border border-red-400/50 bg-red-900/40 text-red-100">
-              DEMO
+            <LiveIstClock className="hidden sm:inline text-slate-300" />
+            <span className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded border border-red-400/40 bg-red-900/40 text-red-100">
+              Demo
             </span>
           </div>
         </div>
 
-        <div className="relative z-10 my-10 lg:my-0 space-y-6 max-w-xl">
-          <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold">
-            CAMPUS OS · CLASSES 09 – 12
+        <div className="relative z-10 my-10 lg:my-0 space-y-5 max-w-xl">
+          <div className="text-xs font-semibold uppercase tracking-wider text-gold">
+            Campus Management Portal · Classes 9–12
           </div>
-          <h1 className="font-display text-4xl sm:text-[46px] font-medium leading-[1.08] tracking-tight">
-            Registers replaced by a single live ledger.
+          <h1 className="font-display text-4xl sm:text-[42px] font-bold leading-[1.12] tracking-tight">
+            One portal for admin, faculty, students &amp; parents.
           </h1>
           <div className="gold-rule" />
-          <p className="text-sm text-white/75 leading-relaxed max-w-lg">
-            Purpose-built for B.S. Academy, Karnal. Teacher QR & keyboard attendance, instant parent alerts, fee receipts, assessment analytics, and missed-class lecture recovery — synced across four isolated role portals.
+          <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed max-w-lg">
+            Manage daily attendance, QR verification, timetables, fee receipts, examinations, homework, and missed-class recordings across all batches in one unified workspace.
           </p>
 
-          {/* Live Preview Feed */}
-          <div className="rounded-md border border-white/15 bg-white/[0.045] backdrop-blur-sm p-4 flex items-center gap-4">
-            <div className="relative bg-white p-1.5 rounded shrink-0 overflow-hidden">
-              <QRCodeSVG value={`BSA-PREVIEW-12COM-K9X${previewTick}`} size={68} fgColor="#0E1A3F" />
-              <div className="qr-laser absolute left-1 right-1 top-1 h-[1.5px] bg-gold" />
+          {/* Compact Campus Stats */}
+          <div className="grid grid-cols-3 gap-3 pt-1">
+            <div className="rounded-md border border-white/10 bg-white/[0.05] px-3.5 py-2.5">
+              <div className="font-display text-xl font-bold text-white tabular-nums">{state.students.length}</div>
+              <div className="text-xs text-slate-400">Students</div>
             </div>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex items-center gap-2">
-                <PulseDot colorClass="bg-emerald-400 text-emerald-400 h-1.5 w-1.5" />
-                <span className="font-mono text-[10px] uppercase tracking-wider text-white/60">Live Campus Feed · Room 301</span>
-              </div>
-              <div key={previewTick} className="reveal-up">
-                <div className={cn('text-xs font-semibold', liveEvent.tone)}>{liveEvent.label}</div>
-                <div className="text-[11px] text-white/80 truncate">{liveEvent.detail}</div>
-              </div>
-              <div className="flex gap-4 font-mono text-[10px] text-white/55 pt-1 border-t border-white/10 tabular-nums">
-                <span><strong className="text-gold">{state.students.length}</strong> students</span>
-                <span><strong className="text-gold">{state.teachers.length}</strong> faculty</span>
-                <span><strong className="text-gold">{state.batches.length}</strong> batches</span>
-              </div>
+            <div className="rounded-md border border-white/10 bg-white/[0.05] px-3.5 py-2.5">
+              <div className="font-display text-xl font-bold text-white tabular-nums">{state.teachers.length}</div>
+              <div className="text-xs text-slate-400">Faculty</div>
+            </div>
+            <div className="rounded-md border border-white/10 bg-white/[0.05] px-3.5 py-2.5">
+              <div className="font-display text-xl font-bold text-white tabular-nums">{state.batches.length}</div>
+              <div className="text-xs text-slate-400">Active Batches</div>
             </div>
           </div>
 
-          {/* Seeded Accounts Cheatsheet on Left Hero (easy for team demos!) */}
-          <div className="rounded-md border border-white/15 bg-black/20 p-4 space-y-2.5">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="font-mono uppercase tracking-wider text-gold font-semibold">Demo Credentials Sheet</span>
-              <span className="font-mono text-white/65">Password: <strong className="text-white">Demo@123</strong></span>
+          {/* Seeded Accounts Cheatsheet */}
+          <div className="rounded-md border border-white/15 bg-black/25 p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-gold">Demo Login Credentials</span>
+              <span className="text-slate-300">Password: <strong className="text-white font-mono">Demo@123</strong></span>
             </div>
-            <div className="divide-y divide-white/10 text-[11px]">
+            <div className="divide-y divide-white/10 text-xs">
               {(['admin', 'teacher', 'student', 'parent'] as UserRole[]).map((r) => (
                 <div key={r} className="py-1.5 flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex items-center gap-2">
-                    <span className="font-mono uppercase text-[9px] w-14 text-gold/90 shrink-0">{r}</span>
-                    <span className="font-mono text-white/85 truncate">{DEMO_ACCOUNTS[r].email}</span>
+                  <div className="min-w-0 flex items-center gap-2.5">
+                    <span className="capitalize font-semibold w-14 text-slate-300 shrink-0">{r}</span>
+                    <span className="font-mono text-[11px] text-white/90 truncate">{DEMO_ACCOUNTS[r].email}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy(r)}
-                    className="p-1 rounded hover:bg-white/10 text-white/70 hover:text-white shrink-0"
+                    className="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white shrink-0"
                     title={`Copy ${r} email`}
                   >
                     {copiedRole === r ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
@@ -218,11 +191,11 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/60 border-t border-white/15 pt-4">
-          <span className="font-mono">BSA-OS · 2026–27 EDITION</span>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 border-t border-white/10 pt-4">
+          <span>B.S. Academy · Sector 7, Karnal · AY 2026–27</span>
           <span className="inline-flex items-center gap-1.5">
-            <SahaviaMark className="text-white/80" />
-            <span>Engineered by <strong className="text-white">Sahavia</strong></span>
+            <SahaviaMark className="text-slate-300" />
+            <span>Built by <strong className="text-white">Sahavia</strong></span>
           </span>
         </div>
       </div>
@@ -232,9 +205,9 @@ export const LoginPage: React.FC = () => {
         <div className="w-full max-w-lg space-y-5 reveal-up">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-burgundy uppercase tracking-[0.12em] mb-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy uppercase tracking-wide mb-1">
                 {mode === 'signin' ? <KeyRound className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
-                Role-Scoped Access
+                Role-Based Access
               </div>
               <h2 className="font-display text-3xl font-semibold text-navy dark:text-foreground">
                 {mode === 'signin' ? 'Open Campus Console' : 'Register Demo Account'}
@@ -295,7 +268,7 @@ export const LoginPage: React.FC = () => {
                     <Input
                       id="login-email"
                       type="email"
-                      className="font-mono text-xs"
+                      className="text-sm"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -306,7 +279,7 @@ export const LoginPage: React.FC = () => {
                     <Input
                       id="login-pass"
                       type="password"
-                      className="font-mono text-xs"
+                      className="text-sm"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required

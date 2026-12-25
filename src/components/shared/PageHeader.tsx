@@ -11,15 +11,14 @@ export const PageHeader: React.FC<{
   <div className={cn('flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6', className)}>
     <div className="min-w-0">
       {eyebrow && (
-        <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-burgundy dark:text-gold-400 mb-1">
+        <div className="text-xs font-semibold text-burgundy dark:text-gold-400 mb-0.5">
           {eyebrow}
         </div>
       )}
-      <h1 className="font-display text-2xl sm:text-[28px] font-semibold tracking-tight text-navy dark:text-foreground leading-tight">
+      <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-foreground leading-tight">
         {title}
       </h1>
-      <div className="gold-rule mt-2" />
-      {description && <p className="text-sm text-muted-foreground mt-2 max-w-2xl">{description}</p>}
+      {description && <p className="text-sm text-muted-foreground mt-1 max-w-2xl">{description}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">{actions}</div>}
   </div>

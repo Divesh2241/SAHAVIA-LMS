@@ -96,7 +96,7 @@ export const DemoControlDrawer: React.FC<{ open: boolean; onClose: () => void }>
               <SlidersHorizontal className="h-4 w-4 text-gold" />
               <h3 className="font-display text-lg font-semibold">Demo Console</h3>
             </div>
-            <p className="text-[11px] text-white/75 mt-0.5 font-mono">SAHAVIA × B.S. ACADEMY · WALKTHROUGH</p>
+            <p className="text-[11px] text-white/75 mt-0.5">Live presentation console · Sahavia Campus OS</p>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-md text-white/70 hover:bg-white/10 hover:text-white">
             <X className="h-4 w-4" />

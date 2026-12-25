@@ -80,9 +80,12 @@ export const ParentAcademicsPage: React.FC = () => {
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
               <XAxis dataKey="subject" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
-              <Tooltip content={<LedgerTooltip format="pct" />} />
-              <Bar dataKey="ward" name={child.fullName} fill="#0E1A3F" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="batchAvg" name="Batch Avg" fill="#C98A12" radius={[3, 3, 0, 0]} />
+              <Tooltip
+                content={<LedgerTooltip format="pct" />}
+                cursor={{ fill: 'rgba(30, 36, 48, 0.045)' }}
+              />
+              <Bar dataKey="ward" name={child.fullName} fill="#1E2430" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="batchAvg" name="Batch Avg" fill="#C58B16" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
