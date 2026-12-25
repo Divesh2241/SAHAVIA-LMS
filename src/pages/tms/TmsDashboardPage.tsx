@@ -153,6 +153,16 @@ export const TmsDashboardPage: React.FC = () => {
   const role = state.activeRole;
   const student = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
 
+  // ALL hooks MUST run unconditionally before any role-based early return!
+  const dayAbsentees = useMemo(
+    () =>
+      state.attendance
+        .filter((a) => a.date === selectedDate && a.status === 'absent')
+        .map((a) => ({ entry: a, stu: state.students.find((s) => s.id === a.studentId)! }))
+        .filter((x) => Boolean(x.stu)),
+    [state.attendance, state.students, selectedDate]
+  );
+
   // Upcoming extra/rescheduled classes targeting this student (batch OR individual)
   const upcomingSpecial = state.timetable
     .filter((sl) => {
@@ -426,15 +436,6 @@ export const TmsDashboardPage: React.FC = () => {
   // =========================================================================
   // 3. ADMIN / TEACHER HOME — Clean Overview + Quick Extra Class & Attendance
   // =========================================================================
-  const dayAbsentees = useMemo(
-    () =>
-      state.attendance
-        .filter((a) => a.date === selectedDate && a.status === 'absent')
-        .map((a) => ({ entry: a, stu: state.students.find((s) => s.id === a.studentId)! }))
-        .filter((x) => Boolean(x.stu)),
-    [state.attendance, state.students, selectedDate]
-  );
-
   const presentToday = state.attendance.filter(
     (a) => a.date === TMS_TODAY && (a.status === 'present' || a.status === 'late')
   ).length;
