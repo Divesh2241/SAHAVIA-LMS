@@ -8,18 +8,19 @@ export const PageHeader: React.FC<{
   actions?: React.ReactNode;
   className?: string;
 }> = ({ eyebrow, title, description, actions, className }) => (
-  <div className={cn('flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6', className)}>
+  <div className={cn('flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 mb-6 border-b border-border', className)}>
     <div className="min-w-0">
       {eyebrow && (
-        <div className="text-[12.5px] font-semibold text-gold-700 dark:text-gold-400 mb-1">
-          {eyebrow}
+        <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.13em] text-muted-foreground mb-2">
+          <span className="eyebrow-dot" />
+          <span>{eyebrow}</span>
         </div>
       )}
-      <h1 className="font-display text-2xl sm:text-[28px] font-semibold tracking-tight text-navy dark:text-foreground leading-snug">
+      <h1 className="font-display text-2xl sm:text-[30px] font-medium tracking-[-0.03em] text-foreground leading-[1.15]">
         {title}
       </h1>
-      {description && <p className="text-[14.5px] text-muted-foreground mt-1 max-w-2xl leading-relaxed">{description}</p>}
+      {description && <p className="text-[13.5px] text-muted-foreground mt-1.5 max-w-2xl leading-relaxed">{description}</p>}
     </div>
-    {actions && <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">{actions}</div>}
+    {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0 no-print">{actions}</div>}
   </div>
 );

@@ -111,7 +111,7 @@ export const ParentDashboard: React.FC = () => {
         >
           <AttendanceRing percent={att.percent} size={64} strokeWidth={8} />
           <div className="min-w-0">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Overall Attendance</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Overall Attendance</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">{att.present + att.late} / {att.total} sessions</div>
             <div className="text-[11px] text-muted-foreground">Today: <strong className="capitalize">{todayRec?.status || 'Pending'}</strong></div>
           </div>
@@ -183,7 +183,7 @@ export const ParentDashboard: React.FC = () => {
                     <div className="font-semibold">{s?.name} ({t?.fullName})</div>
                     <div className="text-[11px] text-muted-foreground">{slot.topicHint} · {slot.room}</div>
                   </div>
-                  <span className="font-mono text-navy dark:text-gold shrink-0">{formatTime12(slot.startTime)}</span>
+                  <span className="font-semibold text-copper-700 dark:text-copper-300 tabular-nums shrink-0">{formatTime12(slot.startTime)}</span>
                 </div>
               );
             })}

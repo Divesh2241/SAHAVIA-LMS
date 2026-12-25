@@ -4,47 +4,47 @@
 
 @layer base {
   :root {
-    --background: 45 20% 96%;       /* Soft warm alabaster #F7F6F3 */
-    --foreground: 224 27% 18%;      /* Calm dark blue-slate ink #22293A */
-    --surface: 0 0% 100%;           /* Crisp white cards #FFFFFF */
-    --surface-muted: 40 18% 92%;    /* Soft linen #EFECE6 */
-    --border: 38 16% 86%;           /* Warm subtle rule #E0DCD4 */
-    --input: 38 14% 82%;
-    --ring: 226 36% 18%;            /* Dark Blue #1E2640 */
-    --primary: 226 36% 18%;         /* Dark Blue #1E2640 */
-    --primary-foreground: 35 60% 97%;
-    --secondary: 30 67% 59%;        /* Desert Sun #DC9750 */
-    --secondary-foreground: 226 36% 14%;
-    --muted: 40 15% 92%;
-    --muted-foreground: 222 10% 42%;
-    --accent: 30 67% 59%;           /* Desert Sun #DC9750 */
-    --accent-foreground: 226 36% 14%;
-    --destructive: 3 52% 44%;       /* Soft oxide red #A93A35 */
+    --background: 38 27% 95%;       /* Warm architectural stone #F5F2EC */
+    --foreground: 40 4% 10%;        /* Deep matte charcoal #1A1A19 */
+    --surface: 0 0% 100%;           /* Crisp white panels #FFFFFF */
+    --surface-muted: 37 22% 92%;    /* Soft linen stone #EEEAE2 */
+    --border: 36 16% 85%;           /* Hairline stone rule #DFDAD0 */
+    --input: 36 15% 81%;            /* Crisp input hairline #D5CEC2 */
+    --ring: 21 55% 52%;             /* Burnt terracotta #C87143 */
+    --primary: 40 3% 9%;            /* Obsidian #181817 */
+    --primary-foreground: 38 27% 97%;
+    --secondary: 21 55% 52%;        /* Burnt terracotta #C87143 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 37 20% 91%;
+    --muted-foreground: 35 6% 42%;  /* Calm warm slate #716D66 */
+    --accent: 21 55% 52%;           /* Burnt terracotta #C87143 */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 2 58% 42%;       /* Clay red #A8322D */
     --destructive-foreground: 0 0% 100%;
-    --success: 159 44% 30%;         /* Calm sage-teal #2B6E57 */
+    --success: 154 55% 27%;         /* Deep pine #1F6A4A */
     --success-foreground: 0 0% 100%;
-    --radius: 0.625rem;             /* Soft refined 10px */
+    --radius: 0.25rem;              /* Crisp architectural 4px corners */
   }
 
   .dark {
-    --background: 226 32% 10%;      /* Deep midnight slate #111623 */
-    --foreground: 38 25% 92%;
-    --surface: 226 28% 14%;         /* #192030 */
-    --surface-muted: 226 24% 18%;
-    --border: 226 20% 24%;
-    --input: 226 18% 28%;
-    --ring: 30 67% 59%;
-    --primary: 30 67% 59%;          /* Desert Sun #DC9750 */
-    --primary-foreground: 226 36% 12%;
-    --secondary: 30 58% 55%;
-    --secondary-foreground: 226 36% 12%;
-    --muted: 226 22% 18%;
-    --muted-foreground: 222 12% 68%;
-    --accent: 30 67% 59%;
-    --accent-foreground: 226 36% 12%;
-    --destructive: 3 58% 54%;
+    --background: 40 5% 8%;         /* Matte obsidian #151514 */
+    --foreground: 38 20% 93%;       /* Soft stone white #EFECE6 */
+    --surface: 40 4% 12%;           /* Charcoal surface #1F1F1D */
+    --surface-muted: 40 4% 16%;     /* Elevated charcoal #2A2927 */
+    --border: 40 4% 21%;            /* Subtle graphite hairline #373633 */
+    --input: 40 4% 25%;
+    --ring: 21 60% 58%;             /* Terracotta highlight #D58458 */
+    --primary: 21 58% 55%;          /* Warm copper #CD784A */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 21 55% 52%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 40 4% 16%;
+    --muted-foreground: 36 8% 65%;
+    --accent: 21 58% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 2 62% 54%;
     --destructive-foreground: 0 0% 100%;
-    --success: 159 40% 44%;
+    --success: 154 45% 44%;
     --success-foreground: 0 0% 100%;
   }
 
@@ -53,7 +53,7 @@
   }
 
   html {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   html,
@@ -63,51 +63,73 @@
     line-height: 1.5;
   }
 
-  .font-display {
-    font-family: 'Literata', Georgia, Cambria, serif;
-    letter-spacing: -0.015em;
-    font-weight: 600;
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.028em;
   }
 }
 
-/* Signature Dark Blue (#1E2640) panel surface for Login & sidebars */
+/* Architectural obsidian hero panel with hairline grid geometry */
+.sahavia-obsidian {
+  background-color: #181817;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(155deg, rgba(200, 113, 67, 0.14) 0%, transparent 45%);
+  background-size: 56px 56px, 56px 56px, 100% 100%;
+}
+
+/* Backwards-compatible alias */
 .sahavia-blueprint {
-  background-color: #1e2640;
-  background-image: linear-gradient(165deg, #222b49 0%, #181f35 100%);
+  background-color: #181817;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-/* Soft Desert Sun rule */
-.gold-rule {
-  height: 3px;
-  width: 42px;
-  background-color: #dc9750;
-  border-radius: 999px;
+/* Minimal architectural terracotta rule */
+.gold-rule,
+.copper-rule {
+  height: 2px;
+  width: 44px;
+  background-color: #c87143;
 }
 
-/* Calm readable demo indicator */
+/* Architectural micro eyebrow marker (matches telis square dot) */
+.eyebrow-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background-color: #c87143;
+  flex-shrink: 0;
+}
+
+/* Subtle crisp demo label */
 .stamp-demo {
-  font-family: 'Lato', system-ui, sans-serif;
-  letter-spacing: 0.03em;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  border: 1px solid #e7ccb0;
-  background: #fcf5ec;
-  color: #975e24;
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid #e4c1ab;
+  background: #fbf1eb;
+  color: #8f4824;
 }
 .dark .stamp-demo {
-  border-color: rgba(220, 151, 80, 0.4);
-  background: rgba(220, 151, 80, 0.16);
-  color: #f0bc84;
+  border-color: rgba(200, 113, 67, 0.45);
+  background: rgba(200, 113, 67, 0.14);
+  color: #e6a47e;
 }
 
-/* Tabular figures for crisp tables & rupee amounts */
+/* Tabular figures for crisp financial & attendance columns */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Desert Sun left indicator bar on Dark Blue active sidebar link */
+/* Terracotta vertical bar for active sidebar link */
 .rail-link-active {
   position: relative;
 }
@@ -115,23 +137,21 @@
   content: '';
   position: absolute;
   left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: #dc9750;
+  top: 6px;
+  bottom: 6px;
+  width: 2.5px;
+  background: #c87143;
 }
 
-/* Gentle tactile card hover */
+/* Architectural subtle hover */
 .card-tactile {
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 .card-tactile:hover {
-  border-color: #d6c3ac;
-  box-shadow: 0 4px 12px rgba(30, 38, 64, 0.07);
+  border-color: #c8bdb0;
 }
 .dark .card-tactile:hover {
-  border-color: rgba(220, 151, 80, 0.45);
+  border-color: rgba(200, 113, 67, 0.45);
 }
 
 /* Soft page entrance */
@@ -146,7 +166,7 @@
   }
 }
 .reveal-up {
-  animation: ledger-in 220ms ease-out both;
+  animation: ledger-in 200ms ease-out both;
 }
 
 @keyframes pulse-ring {
@@ -203,11 +223,10 @@
   width: 3px;
 }
 .mobile-scroll::-webkit-scrollbar-thumb {
-  background: rgba(30, 38, 64, 0.16);
-  border-radius: 999px;
+  background: rgba(24, 24, 23, 0.16);
 }
 
-/* Clean scrollbars */
+/* Clean minimal scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -216,24 +235,23 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(30, 38, 64, 0.16);
-  border-radius: 999px;
+  background: rgba(24, 24, 23, 0.16);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 @media print {
   body {
     background: #fff !important;
-    color: #111827 !important;
+    color: #181817 !important;
   }
   .no-print {
     display: none !important;
   }
   .print-surface {
     box-shadow: none !important;
-    border: 1px solid #d1d5db !important;
+    border: 1px solid #d5cec1 !important;
     background: #fff !important;
   }
 }

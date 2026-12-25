@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const BrandLogo: React.FC<{
@@ -8,13 +9,13 @@ export const BrandLogo: React.FC<{
   inverted?: boolean;
   className?: string;
 }> = ({ size = 'md', showText = true, subtitle = 'Sector 7, Karnal', inverted = false, className }) => {
-  const dims = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-12 w-12' : 'h-9 w-9';
+  const dims = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-10 w-10' : 'h-9 w-9';
   return (
     <div className={cn('flex items-center gap-2.5 min-w-0', className)}>
       <div
         className={cn(
-          'shrink-0 rounded-full bg-white p-0.5 ring-1 shadow-subtle overflow-hidden',
-          inverted ? 'ring-white/25' : 'ring-border',
+          'shrink-0 rounded-full bg-white p-0.5 border overflow-hidden',
+          inverted ? 'border-white/20' : 'border-border',
           dims
         )}
       >
@@ -26,18 +27,21 @@ export const BrandLogo: React.FC<{
       </div>
       {showText && (
         <div className="min-w-0 leading-tight">
-          <div
-            className={cn(
-              'font-semibold text-[13px] tracking-tight truncate',
-              inverted ? 'text-white' : 'text-navy dark:text-foreground'
-            )}
-          >
-            B.S. Academy
+          <div className="flex items-center gap-0.5">
+            <span
+              className={cn(
+                'font-display font-bold text-[14px] tracking-[-0.03em] truncate',
+                inverted ? 'text-white' : 'text-ink dark:text-foreground'
+              )}
+            >
+              B.S. Academy
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-copper shrink-0 -mt-1" strokeWidth={2.2} />
           </div>
           <div
             className={cn(
-              'text-[11px] truncate',
-              inverted ? 'text-white/70' : 'text-muted-foreground'
+              'text-[10px] uppercase tracking-[0.12em] font-medium truncate mt-0.5',
+              inverted ? 'text-white/55' : 'text-muted-foreground'
             )}
           >
             {subtitle}

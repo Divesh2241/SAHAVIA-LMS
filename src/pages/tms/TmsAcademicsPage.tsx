@@ -13,7 +13,6 @@ export const TmsAcademicsPage: React.FC = () => {
   const isStaff = state.activeRole === 'admin' || state.activeRole === 'teacher';
   const student = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
 
-  // Homework modal
   const [hwOpen, setHwOpen] = useState(false);
   const [hwTitle, setHwTitle] = useState('');
   const [hwSubject, setHwSubject] = useState('Accountancy');
@@ -21,14 +20,12 @@ export const TmsAcademicsPage: React.FC = () => {
   const [hwDue, setHwDue] = useState('2026-12-30');
   const [hwDesc, setHwDesc] = useState('');
 
-  // Result modal
   const [resOpen, setResOpen] = useState(false);
   const [resTitle, setResTitle] = useState('');
   const [resSub, setResSub] = useState('Accountancy');
   const [resMax, setResMax] = useState(50);
   const [resSampleMark, setResSampleMark] = useState(45);
 
-  // Media modal
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mKind, setMKind] = useState<TmsMediaItem['kind']>('recording');
   const [mTitle, setMTitle] = useState('');
@@ -43,16 +40,16 @@ export const TmsAcademicsPage: React.FC = () => {
   const visibleMedia = isStaff ? state.media : state.media.filter((m) => m.batchId === student.batchId);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Classes 11 & 12 · Learning & Assessments"
-        title="Homework, Marks & Missed-Class Video"
-        description="Everything students and parents need after class — homework, results, live join link, recorded backup videos, and PDF notes."
+        title="Homework, Marks & Videos"
+        description="Assigned homework, published test marks, live class links, backup recordings, and study notes."
         actions={
           isStaff && (
-            <div className="flex flex-wrap gap-2">
+            <>
               <Button variant="outline" size="sm" onClick={() => setMediaOpen(true)}>
-                <Plus className="h-3.5 w-3.5" /> Add Video / Notes
+                <Plus className="h-3.5 w-3.5" /> Add Video
               </Button>
               <Button variant="outline" size="sm" onClick={() => setResOpen(true)}>
                 <Plus className="h-3.5 w-3.5" /> Publish Test
@@ -60,7 +57,7 @@ export const TmsAcademicsPage: React.FC = () => {
               <Button size="sm" onClick={() => setHwOpen(true)}>
                 <Plus className="h-3.5 w-3.5" /> Assign HW
               </Button>
-            </div>
+            </>
           )
         }
       />
@@ -71,7 +68,7 @@ export const TmsAcademicsPage: React.FC = () => {
         tabs={[
           { key: 'homework', label: 'Homework', count: visibleHw.length },
           { key: 'results', label: 'Marks & Results', count: visibleResults.length },
-          { key: 'media', label: 'Live Video, Missed & Notes', count: visibleMedia.length },
+          { key: 'media', label: 'Live, Backup Videos & Notes', count: visibleMedia.length },
         ]}
       />
 
@@ -81,16 +78,16 @@ export const TmsAcademicsPage: React.FC = () => {
             const batch = state.batches.find((b) => b.id === h.batchId);
             const sub = state.submissions.find((x) => x.homeworkId === h.id && x.studentId === student.id);
             return (
-              <Card key={h.id} className="p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <BookOpen className="h-4 w-4 text-navy dark:text-gold" />
-                    <span className="font-semibold text-sm">{h.title}</span>
+              <Card key={h.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <BookOpen className="h-4 w-4 text-copper shrink-0" />
+                    <span className="font-semibold text-[14.5px] text-foreground">{h.title}</span>
                     <Badge tone="navy">{batch?.code}</Badge>
                     <Badge tone="gold">{h.subject}</Badge>
                   </div>
-                  <p className="text-muted-foreground">{h.instructions}</p>
-                  <div className="text-[11px] text-muted-foreground">By {h.teacherName} · Due {h.dueDate}{h.attachment ? ` · ${h.attachment}` : ''}</div>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{h.instructions}</p>
+                  <div className="text-[12px] text-muted-foreground">By {h.teacherName} · Due {h.dueDate}{h.attachment ? ` · ${h.attachment}` : ''}</div>
                 </div>
                 {state.activeRole === 'student' && (
                   sub?.submitted ? (
@@ -117,18 +114,18 @@ export const TmsAcademicsPage: React.FC = () => {
             const myPct = myScore !== undefined ? Math.round((myScore / r.maxMarks) * 100) : 0;
             const g = computeGrade(myPct);
             return (
-              <Card key={r.id} className="p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <Card key={r.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-sm">{r.testTitle}</span>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="font-semibold text-[14.5px] text-foreground">{r.testTitle}</span>
                     <Badge tone="navy">{batch?.code}</Badge>
                     <Badge tone="gold">{r.subject}</Badge>
                   </div>
-                  <div className="text-muted-foreground mt-1">Date: {r.date} · Max Marks: {r.maxMarks} · Batch Avg: {avg}%</div>
+                  <div className="text-[12.5px] text-muted-foreground mt-1.5">Date: {r.date} · Max Marks: {r.maxMarks} · Batch Avg: {avg}%</div>
                 </div>
                 {!isStaff && myScore !== undefined ? (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-display text-lg font-bold tabular-nums">{myScore} / {r.maxMarks}</span>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="font-display text-xl font-medium tabular-nums">{myScore} / {r.maxMarks}</span>
                     <Badge tone={g.passed ? 'success' : 'danger'}>{myPct}% · {g.grade}</Badge>
                   </div>
                 ) : (
@@ -141,23 +138,23 @@ export const TmsAcademicsPage: React.FC = () => {
       )}
 
       {tab === 'media' && (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {visibleMedia.map((m) => {
             const batch = state.batches.find((b) => b.id === m.batchId);
             return (
-              <Card key={m.id}>
-                <CardContent className="space-y-3 text-xs">
+              <Card key={m.id} className="flex flex-col">
+                <CardContent className="space-y-3.5 text-[13px] flex-1 flex flex-col">
                   <div className="flex items-center justify-between gap-2">
                     <Badge tone={m.kind === 'live' ? 'danger' : m.kind === 'recording' ? 'gold' : 'info'}>
-                      {m.kind === 'live' ? 'Live Class' : m.kind === 'recording' ? 'Missed Class Video' : 'Notes PDF'}
+                      {m.kind === 'live' ? 'Live Class' : m.kind === 'recording' ? 'Backup Video' : 'Notes PDF'}
                     </Badge>
                     <Badge tone="navy">{batch?.code}</Badge>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-sm">{m.title}</h3>
-                    <div className="text-[11px] text-muted-foreground mt-0.5">{m.subject} · {m.teacherName} · {m.timingOrSize}</div>
+                  <div className="flex-1">
+                    <h3 className="font-display font-semibold text-[15px] text-foreground">{m.title}</h3>
+                    <div className="text-[12px] text-muted-foreground mt-1">{m.subject} · {m.teacherName} · {m.timingOrSize}</div>
+                    <p className="text-[12.5px] text-muted-foreground leading-relaxed mt-2">{m.description}</p>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed">{m.description}</p>
                   <Button
                     size="sm"
                     variant={m.kind === 'live' ? 'danger' : 'outline'}
@@ -185,10 +182,10 @@ export const TmsAcademicsPage: React.FC = () => {
         subtitle="Demo preview — real video stream / Meet link connects on Go-Live"
         footer={<Button onClick={() => setWatching(null)}>Close</Button>}
       >
-        <div className="rounded-lg bg-[#1E2640] text-white p-10 text-center space-y-2">
-          <Play className="h-10 w-10 text-gold mx-auto" />
-          <div className="font-display text-lg font-bold">{watching?.kind === 'live' ? 'Live Class Room (Preview)' : 'Recorded Backup Lecture (Sample)'}</div>
-          <p className="text-xs text-slate-300 max-w-md mx-auto">{watching?.description}</p>
+        <div className="rounded-[3px] sahavia-obsidian text-white p-12 text-center space-y-3 border border-[#2B2A27]">
+          <Play className="h-10 w-10 text-[#D98C60] mx-auto" />
+          <div className="font-display text-lg font-medium">{watching?.kind === 'live' ? 'Live Class Room (Preview)' : 'Recorded Backup Lecture (Sample)'}</div>
+          <p className="text-[13px] text-white/65 max-w-md mx-auto">{watching?.description}</p>
         </div>
       </Modal>
 
@@ -208,7 +205,7 @@ export const TmsAcademicsPage: React.FC = () => {
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           <div><Label>Title *</Label><Input value={hwTitle} onChange={(e) => setHwTitle(e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-3">
             <div><Label>Subject</Label><Input value={hwSubject} onChange={(e) => setHwSubject(e.target.value)} /></div>
@@ -238,7 +235,7 @@ export const TmsAcademicsPage: React.FC = () => {
           </>
         }
       >
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3.5">
           <div className="col-span-2"><Label>Test Title *</Label><Input value={resTitle} onChange={(e) => setResTitle(e.target.value)} placeholder="e.g. Unit Test 3 — Shares" /></div>
           <div><Label>Subject</Label><Input value={resSub} onChange={(e) => setResSub(e.target.value)} /></div>
           <div><Label>Max Marks</Label><Input type="number" value={resMax} onChange={(e) => setResMax(Number(e.target.value))} /></div>
@@ -250,7 +247,7 @@ export const TmsAcademicsPage: React.FC = () => {
       <Modal
         open={mediaOpen}
         onClose={() => setMediaOpen(false)}
-        title="Add Live Link, Missed Video, or Notes"
+        title="Add Live Link, Backup Video, or Notes"
         footer={
           <>
             <Button variant="outline" onClick={() => setMediaOpen(false)}>Cancel</Button>
@@ -268,7 +265,7 @@ export const TmsAcademicsPage: React.FC = () => {
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           <div>
             <Label>Type</Label>
             <Select value={mKind} onChange={(e) => setMKind(e.target.value as TmsMediaItem['kind'])}>

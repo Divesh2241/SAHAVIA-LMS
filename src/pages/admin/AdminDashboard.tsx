@@ -156,7 +156,7 @@ export const AdminDashboard: React.FC = () => {
     });
   }, [state.batches, state.syllabus, state.exams, state.examMarks, state.students]);
 
-  const barColors = ['#1E2640', '#2E3A5E', '#DC9750', '#8C4A3A', '#2B6E57', '#4D5C82', '#BF7C36', '#A35A48'];
+  const barColors = ['#181817', '#42403C', '#C87143', '#7C4234', '#1F6A4A', '#5B6C78', '#B05C31', '#8C5242'];
 
   return (
     <div className="space-y-6">
@@ -276,11 +276,11 @@ export const AdminDashboard: React.FC = () => {
                 />
                 <Tooltip
                   content={<LedgerTooltip format="inr" />}
-                  cursor={{ fill: 'rgba(30, 36, 48, 0.045)', radius: 4 }}
+                  cursor={{ fill: 'rgba(24, 24, 23, 0.045)', radius: 2 }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="square" iconSize={9} />
-                <Bar dataKey="collected" name="Collected" fill="#1E2640" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                <Bar dataKey="pending" name="Pending" fill="#DC9750" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="square" iconSize={8} />
+                <Bar dataKey="collected" name="Collected" fill="#181817" radius={[2, 2, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="pending" name="Pending" fill="#C87143" radius={[2, 2, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -299,8 +299,8 @@ export const AdminDashboard: React.FC = () => {
               <AreaChart data={attTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="attFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2B6E57" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#2B6E57" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#1F6A4A" stopOpacity={0.16} />
+                    <stop offset="95%" stopColor="#1F6A4A" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -316,9 +316,9 @@ export const AdminDashboard: React.FC = () => {
                 />
                 <Tooltip
                   content={<LedgerTooltip format="pct" />}
-                  cursor={{ stroke: '#98A2B3', strokeWidth: 1, strokeDasharray: '3 3' }}
+                  cursor={{ stroke: '#9E978B', strokeWidth: 1, strokeDasharray: '3 3' }}
                 />
-                <Area type="monotone" dataKey="attendance" name="Attendance" stroke="#2B6E57" strokeWidth={2.2} fill="url(#attFill)" activeDot={{ r: 4, fill: '#2B6E57', stroke: '#fff', strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="attendance" name="Attendance" stroke="#1F6A4A" strokeWidth={2} fill="url(#attFill)" activeDot={{ r: 4, fill: '#1F6A4A', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -342,9 +342,9 @@ export const AdminDashboard: React.FC = () => {
                 <YAxis dataKey="subject" type="category" width={108} tick={{ fontSize: 11, fill: 'hsl(var(--foreground))' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   content={<LedgerTooltip format="pct" />}
-                  cursor={{ fill: 'rgba(30, 36, 48, 0.045)' }}
+                  cursor={{ fill: 'rgba(24, 24, 23, 0.045)' }}
                 />
-                <Bar dataKey="avg" name="Avg Score" radius={[0, 4, 4, 0]} maxBarSize={22}>
+                <Bar dataKey="avg" name="Avg Score" radius={[0, 2, 2, 0]} maxBarSize={22}>
                   {subjectPerf.map((_, i) => (
                     <Cell key={i} fill={barColors[i % barColors.length]} />
                   ))}
@@ -366,8 +366,8 @@ export const AdminDashboard: React.FC = () => {
               <AreaChart data={enrollmentTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="enrFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#DC9750" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#DC9750" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#C87143" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#C87143" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -375,9 +375,9 @@ export const AdminDashboard: React.FC = () => {
                 <YAxis width={38} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   content={<LedgerTooltip format="count" />}
-                  cursor={{ stroke: '#98A2B3', strokeWidth: 1, strokeDasharray: '3 3' }}
+                  cursor={{ stroke: '#9E978B', strokeWidth: 1, strokeDasharray: '3 3' }}
                 />
-                <Area type="monotone" dataKey="students" name="Students" stroke="#DC9750" strokeWidth={2.2} fill="url(#enrFill)" activeDot={{ r: 4, fill: '#DC9750', stroke: '#fff', strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="students" name="Students" stroke="#C87143" strokeWidth={2} fill="url(#enrFill)" activeDot={{ r: 4, fill: '#C87143', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>

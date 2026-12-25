@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { cn, formatINR } from '@/lib/utils';
 
-/** Minimal geometric monogram for Sahavia attribution */
+/** Minimal architectural monogram for Sahavia attribution */
 export const SahaviaMark: React.FC<{ className?: string }> = ({ className }) => (
   <svg
     viewBox="0 0 20 20"
@@ -9,8 +9,8 @@ export const SahaviaMark: React.FC<{ className?: string }> = ({ className }) => 
     className={cn('h-3.5 w-3.5 shrink-0', className)}
     aria-hidden="true"
   >
-    <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M13 6.5H8.5C7.4 6.5 6.5 7.2 6.5 8.1C6.5 9.1 7.4 9.7 8.5 9.9L11.5 10.3C12.6 10.5 13.5 11.1 13.5 12.1C13.5 13 12.6 13.7 11.5 13.7H7" stroke="#DC9750" strokeWidth="1.6" strokeLinecap="round" />
+    <rect x="1.5" y="1.5" width="17" height="17" rx="2" stroke="currentColor" strokeWidth="1.4" />
+    <path d="M6.5 13.5L13.5 6.5M13.5 6.5H8.5M13.5 6.5V11.5" stroke="#C87143" strokeWidth="1.7" strokeLinecap="square" />
   </svg>
 );
 
@@ -34,7 +34,7 @@ export const LiveIstClock: React.FC<{ className?: string }> = ({ className }) =>
     hour12: true,
   });
   return (
-    <span className={cn('text-xs font-medium text-muted-foreground whitespace-nowrap tabular-nums', className)}>
+    <span className={cn('text-[11.5px] font-medium text-muted-foreground whitespace-nowrap tabular-nums tracking-[0.01em]', className)}>
       {dateLabel} · {timeLabel}
     </span>
   );
@@ -42,7 +42,7 @@ export const LiveIstClock: React.FC<{ className?: string }> = ({ className }) =>
 
 /** Subtle live indicator dot */
 export const PulseDot: React.FC<{ colorClass?: string; className?: string }> = ({
-  colorClass = 'bg-emerald-600 text-emerald-600',
+  colorClass = 'bg-verdigris text-verdigris',
   className,
 }) => (
   <span className={cn('relative inline-flex h-2 w-2 rounded-full pulse-ring shrink-0', colorClass, className)} />
@@ -55,17 +55,17 @@ export const QrScannerFrame: React.FC<{ children: React.ReactNode; size?: number
   expired = false,
 }) => (
   <div
-    className="relative p-4 bg-white rounded-md border border-border shadow-card inline-flex items-center justify-center overflow-hidden"
+    className="relative p-4 bg-white rounded-[3px] border border-border inline-flex items-center justify-center overflow-hidden"
     style={{ width: size + 32, height: size + 32 }}
   >
-    <span className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-navy" />
-    <span className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-navy" />
-    <span className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-navy" />
-    <span className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-navy" />
+    <span className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-ink" />
+    <span className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-ink" />
+    <span className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-ink" />
+    <span className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-ink" />
     {children}
     {!expired && (
       <div
-        className="qr-laser pointer-events-none absolute left-3 right-3 top-4 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent"
+        className="qr-laser pointer-events-none absolute left-3 right-3 top-4 h-[2px] bg-gradient-to-r from-transparent via-copper to-transparent"
         aria-hidden="true"
       />
     )}
@@ -77,7 +77,7 @@ export const QrScannerFrame: React.FC<{ children: React.ReactNode; size?: number
   </div>
 );
 
-/** Solid opaque crisp enterprise chart tooltip (zero bleed-through!) */
+/** Solid opaque crisp enterprise chart tooltip (zero bleed-through) */
 export const LedgerTooltip: React.FC<{
   active?: boolean;
   payload?: { name?: string; value?: number; color?: string }[];
@@ -92,25 +92,25 @@ export const LedgerTooltip: React.FC<{
   };
   return (
     <div
-      className="rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 shadow-elevated text-xs bg-white dark:bg-[#181C26]"
+      className="rounded-[3px] border border-stonebg-400 dark:border-border px-3.5 py-2.5 shadow-elevated text-xs bg-white dark:bg-[#1F1F1D]"
       style={{ opacity: 1 }}
     >
       {label && (
-        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 pb-1 border-b border-slate-100 dark:border-slate-700">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground mb-1.5 pb-1 border-b border-border">
           {label}
         </div>
       )}
       <div className="space-y-1.5">
         {payload.map((entry, idx) => (
           <div key={idx} className="flex items-center justify-between gap-5">
-            <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium">
+            <span className="flex items-center gap-2 text-foreground/80 font-medium">
               <span
-                className="h-2.5 w-2.5 rounded-[2px] shrink-0"
-                style={{ backgroundColor: entry.color || '#1E2430' }}
+                className="h-2 w-2 shrink-0"
+                style={{ backgroundColor: entry.color || '#181817' }}
               />
               {entry.name}
             </span>
-            <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
+            <span className="font-semibold text-foreground tabular-nums">
               {fmt(Number(entry.value ?? 0))}
             </span>
           </div>
@@ -124,13 +124,13 @@ export const LedgerTooltip: React.FC<{
 export const AttendanceRing: React.FC<{ percent: number; size?: number; strokeWidth?: number }> = ({
   percent,
   size = 86,
-  strokeWidth = 7,
+  strokeWidth = 6,
 }) => {
   const clamped = Math.max(0, Math.min(100, percent));
   const r = 40;
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
-  const stroke = clamped >= 85 ? '#2B6E57' : clamped >= 75 ? '#DC9750' : '#A93A35';
+  const stroke = clamped >= 85 ? '#1F6A4A' : clamped >= 75 ? '#C87143' : '#A8322D';
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
@@ -142,13 +142,13 @@ export const AttendanceRing: React.FC<{ percent: number; size?: number; strokeWi
           fill="none"
           stroke={stroke}
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={circ}
           strokeDashoffset={offset}
           className="ring-progress"
         />
       </svg>
-      <span className="absolute text-sm font-bold text-foreground tabular-nums font-display">{clamped}%</span>
+      <span className="absolute text-sm font-semibold text-foreground tabular-nums font-display">{clamped}%</span>
     </div>
   );
 };

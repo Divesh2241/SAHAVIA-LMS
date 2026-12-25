@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Bell,
   BookOpen,
   CalendarCheck,
@@ -68,17 +69,20 @@ export const TmsShell: React.FC = () => {
   const userInfo = ROLE_LABELS[state.activeRole];
 
   const sidebar = (isMobile = false) => (
-    <div className="flex flex-col h-full bg-[#1E2640] text-slate-200">
+    <div className="flex flex-col h-full bg-[#181817] text-white/80 border-r border-[#2A2927]">
       <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
-        <BrandLogo size="sm" inverted subtitle="B.S. Academy · Tuition" />
+        <BrandLogo size="sm" inverted subtitle="TMS · Classes 11–12" />
         {isMobile && (
-          <button onClick={() => setMobileOpen(false)} className="p-1 text-slate-400 hover:text-white">
+          <button onClick={() => setMobileOpen(false)} className="p-1 text-white/50 hover:text-white">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-1">
+      <nav className="flex-1 overflow-y-auto px-3 py-6 space-y-1">
+        <div className="px-3 mb-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+          Tuition Portal
+        </div>
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -89,49 +93,50 @@ export const TmsShell: React.FC = () => {
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[14px] font-medium transition-colors',
+                  'flex items-center gap-3 px-3.5 py-2.5 rounded-[3px] text-[13.5px] font-medium transition-colors',
                   isActive
-                    ? 'rail-link-active bg-white/[0.12] text-white'
-                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                    ? 'rail-link-active bg-white/[0.08] text-white'
+                    : 'text-white/65 hover:bg-white/[0.04] hover:text-white'
                 )
               }
             >
-              <Icon className="h-[18px] w-[18px] shrink-0 opacity-90" />
+              <Icon className="h-[17px] w-[17px] shrink-0 opacity-85" />
               <span>{item.label}</span>
             </NavLink>
           );
         })}
       </nav>
 
-      {/* Quiet secondary actions tucked cleanly in sidebar footer */}
+      {/* Secondary mode & reset actions quietly in footer */}
       <div className="p-4 border-t border-white/10 space-y-3 shrink-0">
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate('/login')}
-            className="flex-1 py-1.5 px-2.5 rounded-md bg-white/[0.07] hover:bg-white/[0.12] text-xs text-slate-200 text-center transition-colors"
+            className="flex-1 h-8 px-2.5 rounded-[3px] border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-[11.5px] font-medium text-white/85 inline-flex items-center justify-center gap-1 transition-colors"
           >
-            Switch Mode
+            <span>Switch Mode</span>
+            <ArrowUpRight className="h-3 w-3 text-[#D98C60]" />
           </button>
           <button
             onClick={resetTms}
-            className="py-1.5 px-2.5 rounded-md bg-white/[0.07] hover:bg-white/[0.12] text-xs text-slate-300 inline-flex items-center gap-1 transition-colors"
+            className="h-8 px-2.5 rounded-[3px] border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] text-[11.5px] text-white/70 inline-flex items-center gap-1 transition-colors"
             title="Reset demo data"
           >
-            <RotateCcw className="h-3 w-3" /> Reset
+            <RotateCcw className="h-3 w-3" />
           </button>
         </div>
 
         <div className="flex items-center gap-3 pt-1">
-          <div className="h-8 w-8 rounded-full bg-[#DC9750] text-[#1E2640] flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="h-8 w-8 rounded-[3px] bg-[#C87143] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
             {getInitials(userInfo.name)}
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-medium text-white truncate">{userInfo.name}</div>
-            <div className="text-[11px] text-slate-400 truncate">{userInfo.sub}</div>
+            <div className="text-[11px] text-white/45 truncate">{userInfo.sub}</div>
           </div>
           <button
             onClick={() => navigate('/login')}
-            className="p-1.5 rounded hover:bg-white/10 text-slate-400 hover:text-white"
+            className="p-1.5 rounded-[3px] hover:bg-white/10 text-white/45 hover:text-white transition-colors"
             title="Sign out"
           >
             <LogOut className="h-3.5 w-3.5" />
@@ -143,10 +148,10 @@ export const TmsShell: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-background text-foreground w-full max-w-full overflow-x-hidden">
-      <aside className="hidden lg:block w-[240px] shrink-0 sticky top-0 h-screen no-print">{sidebar(false)}</aside>
+      <aside className="hidden lg:block w-[248px] shrink-0 sticky top-0 h-screen no-print">{sidebar(false)}</aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex bg-black/50 no-print" onClick={() => setMobileOpen(false)}>
+        <div className="fixed inset-0 z-50 lg:hidden flex bg-black/60 no-print" onClick={() => setMobileOpen(false)}>
           <div className="w-[260px] max-w-[82vw] h-full" onClick={(e) => e.stopPropagation()}>
             {sidebar(true)}
           </div>
@@ -154,19 +159,22 @@ export const TmsShell: React.FC = () => {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Ultra-calm, uncluttered Topbar (max 2 controls on right!) */}
-        <header className="h-16 sticky top-0 z-30 bg-surface border-b border-border px-5 sm:px-8 flex items-center justify-between gap-4 no-print">
+        {/* Clean Architectural Topbar */}
+        <header className="h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-5 sm:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
-            <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface-muted">
+            <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 -ml-2 rounded-[3px] hover:bg-surface-muted">
               <Menu className="h-5 w-5" />
             </button>
-            <span className="font-display text-[15px] font-semibold text-foreground truncate">
-              {userInfo.sub} Portal
-            </span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="eyebrow-dot hidden sm:inline-block" />
+              <span className="font-display text-[15px] font-medium tracking-[-0.02em] text-foreground truncate">
+                {userInfo.sub} Workspace
+              </span>
+            </div>
             <span className="stamp-demo hidden sm:inline-flex">Demo</span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <select
               aria-label="Switch demo role"
               value={state.activeRole}
@@ -174,7 +182,7 @@ export const TmsShell: React.FC = () => {
                 setRole(e.target.value as TmsRole);
                 navigate('/tms');
               }}
-              className="h-9 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface px-3 text-[13px] font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-copper"
             >
               <option value="admin">View as Admin</option>
               <option value="teacher">View as Teacher</option>
@@ -188,16 +196,17 @@ export const TmsShell: React.FC = () => {
                 setFullScreenMobile(false);
                 setPhonePreviewOpen(true);
               }}
-              className="h-9 px-3.5 rounded-lg bg-[#DC9750] hover:bg-[#BF7C36] text-[#1E2640] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              className="h-9 px-3.5 rounded-[3px] bg-copper hover:bg-copper-600 text-white text-[13px] font-medium inline-flex items-center gap-2 transition-colors"
             >
               <Smartphone className="h-4 w-4" />
               <span className="hidden sm:inline">Mobile View</span>
+              <ArrowUpRight className="h-3.5 w-3.5 hidden sm:inline opacity-85" />
             </button>
           </div>
         </header>
 
-        {/* Generous breathable page canvas */}
-        <main className="flex-1 w-full max-w-[1120px] mx-auto px-5 sm:px-8 py-8">
+        {/* Generous Breathable Canvas */}
+        <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-8">
           <Outlet />
         </main>
       </div>
@@ -206,25 +215,25 @@ export const TmsShell: React.FC = () => {
       {phonePreviewOpen && (
         <div
           className={cn(
-            'fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#111623]/80 backdrop-blur-sm',
+            'fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#111110]/85 backdrop-blur-sm',
             fullScreenMobile ? 'p-0' : 'p-0 sm:p-6'
           )}
           onClick={() => setPhonePreviewOpen(false)}
         >
           {!fullScreenMobile && (
             <div
-              className="hidden sm:flex items-center gap-2 mb-3 bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5 text-xs text-white"
+              className="hidden sm:flex items-center gap-2.5 mb-3 bg-[#1F1F1D] border border-white/15 rounded-[3px] px-4 py-1.5 text-[12px] text-white"
               onClick={(e) => e.stopPropagation()}
             >
-              <span className="font-medium text-[#DC9750]">Mobile App Preview</span>
-              <span className="opacity-40">·</span>
-              <button onClick={() => setSpinKey((k) => k + 1)} className="px-2 py-0.5 rounded-full hover:bg-white/15">
+              <span className="font-medium text-[#D98C60]">Mobile App Preview</span>
+              <span className="opacity-30">|</span>
+              <button onClick={() => setSpinKey((k) => k + 1)} className="px-2 py-0.5 rounded-[2px] hover:bg-white/10">
                 Replay
               </button>
-              <button onClick={() => setFullScreenMobile(true)} className="px-2 py-0.5 rounded-full hover:bg-white/15">
+              <button onClick={() => setFullScreenMobile(true)} className="px-2 py-0.5 rounded-[2px] hover:bg-white/10">
                 Full Screen
               </button>
-              <button onClick={() => setPhonePreviewOpen(false)} className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 font-medium">
+              <button onClick={() => setPhonePreviewOpen(false)} className="px-2.5 py-0.5 rounded-[2px] bg-white/15 hover:bg-white/25 font-medium">
                 Close
               </button>
             </div>
@@ -237,11 +246,11 @@ export const TmsShell: React.FC = () => {
               'overflow-hidden flex flex-col',
               fullScreenMobile
                 ? 'w-full h-full rounded-none'
-                : 'w-full h-full sm:w-[375px] sm:h-[750px] sm:max-h-[85vh] sm:rounded-[42px] sm:border-[10px] sm:border-[#0E1320] sm:ring-1 sm:ring-white/20 sm:shadow-2xl phone-spin-in relative'
+                : 'w-full h-full sm:w-[375px] sm:h-[750px] sm:max-h-[85vh] sm:rounded-[40px] sm:border-[10px] sm:border-[#111110] sm:ring-1 sm:ring-white/20 sm:shadow-2xl phone-spin-in relative'
             )}
           >
             {!fullScreenMobile && (
-              <div className="hidden sm:flex absolute top-2 left-1/2 -translate-x-1/2 z-20 w-24 h-5 rounded-full bg-[#0E1320] pointer-events-none" />
+              <div className="hidden sm:flex absolute top-2 left-1/2 -translate-x-1/2 z-20 w-24 h-5 rounded-full bg-[#111110] pointer-events-none" />
             )}
             <TmsMobileApp onClose={() => setPhonePreviewOpen(false)} />
           </div>

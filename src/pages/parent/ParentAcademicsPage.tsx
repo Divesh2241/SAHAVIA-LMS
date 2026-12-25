@@ -82,10 +82,10 @@ export const ParentAcademicsPage: React.FC = () => {
               <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
               <Tooltip
                 content={<LedgerTooltip format="pct" />}
-                cursor={{ fill: 'rgba(30, 36, 48, 0.045)' }}
+                cursor={{ fill: 'rgba(24, 24, 23, 0.045)' }}
               />
-              <Bar dataKey="ward" name={child.fullName} fill="#1E2640" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="batchAvg" name="Batch Avg" fill="#DC9750" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="ward" name={child.fullName} fill="#181817" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="batchAvg" name="Batch Avg" fill="#C87143" radius={[2, 2, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

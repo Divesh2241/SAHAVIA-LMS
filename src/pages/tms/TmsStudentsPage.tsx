@@ -27,39 +27,39 @@ export const TmsStudentsPage: React.FC = () => {
   }, [state.students, search, batchFilter]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Classes 11 & 12 · Tuition Roster"
         title={`Students (${state.students.length})`}
-        description="Clean single-table roster with parent phone, today's arrival time, and dedicated Fees Aayi column."
+        description="Complete roster with parent contact, today's arrival time, and fee status."
         actions={
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-3.5 w-3.5" /> Add Student
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> Add Student
           </Button>
         }
       />
 
-      <Card className="p-3.5 flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-2.5" />
-          <Input className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search student, parent, or roll no..." />
+          <Input className="pl-9 bg-surface" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search student, parent, or roll no..." />
         </div>
-        <Select className="sm:w-52" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)}>
-          <option value="all">All Batches (100)</option>
+        <Select className="sm:w-56 bg-surface" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)}>
+          <option value="all">All Batches ({state.students.length})</option>
           {state.batches.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.code})</option>)}
         </Select>
-      </Card>
+      </div>
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-[13.5px]">
             <thead>
-              <tr className="bg-surface-muted/80 border-b border-border text-left text-[11px] font-semibold uppercase text-muted-foreground">
-                <th className="py-3 px-4">Roll / Name</th>
-                <th className="py-3 px-3">Batch</th>
-                <th className="py-3 px-3">Parent &amp; Phone</th>
-                <th className="py-3 px-3">Today Status / Time</th>
-                <th className="py-3 px-4">Fees Aayi?</th>
+              <tr className="border-b border-border bg-surface-muted/40 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <th className="py-3.5 px-6">Student</th>
+                <th className="py-3.5 px-4">Batch</th>
+                <th className="py-3.5 px-4">Parent Contact</th>
+                <th className="py-3.5 px-4">Today</th>
+                <th className="py-3.5 px-6 text-right">Fee Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -67,27 +67,27 @@ export const TmsStudentsPage: React.FC = () => {
                 const batch = state.batches.find((b) => b.id === s.batchId);
                 const att = state.attendance.find((a) => a.studentId === s.id && a.date === TMS_TODAY);
                 return (
-                  <tr key={s.id} className="hover:bg-surface-muted/40">
-                    <td className="py-2.5 px-4">
-                      <div className="font-semibold">
-                        <span className="font-mono text-muted-foreground mr-1.5">#{String(s.rollNo).padStart(2, '0')}</span>
+                  <tr key={s.id} className="hover:bg-surface-muted/35">
+                    <td className="py-4 px-6">
+                      <div className="font-medium text-foreground">
+                        <span className="text-muted-foreground mr-2 tabular-nums text-[12px]">{String(s.rollNo).padStart(2, '0')}</span>
                         {s.fullName}
                       </div>
-                      <div className="text-[11px] font-mono text-muted-foreground">{s.admissionNo}</div>
+                      <div className="text-[11.5px] text-muted-foreground tabular-nums">{s.admissionNo}</div>
                     </td>
-                    <td className="py-2.5 px-3"><Badge tone="navy">{batch?.code}</Badge></td>
-                    <td className="py-2.5 px-3">
-                      <div className="font-medium">{s.parentName}</div>
-                      <div className="text-[11px] text-muted-foreground">{s.parentPhone}</div>
+                    <td className="py-4 px-4"><Badge tone="navy">{batch?.code}</Badge></td>
+                    <td className="py-4 px-4">
+                      <div className="font-medium text-foreground">{s.parentName}</div>
+                      <div className="text-[12px] text-muted-foreground tabular-nums">{s.parentPhone}</div>
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-4 px-4">
                       <Badge tone={att?.status === 'absent' ? 'danger' : att?.status === 'late' ? 'warning' : 'success'}>
-                        {att ? `${att.status}${att.arrivalTime ? ` · ${att.arrivalTime}` : ''}` : 'Not marked'}
+                        {att ? `${att.status.charAt(0).toUpperCase() + att.status.slice(1)}${att.arrivalTime ? ` · ${att.arrivalTime}` : ''}` : 'Not marked'}
                       </Badge>
                     </td>
-                    <td className="py-2.5 px-4">
+                    <td className="py-4 px-6 text-right">
                       <Badge tone={s.feeStatus === 'paid' ? 'success' : s.feeStatus === 'overdue' ? 'danger' : s.feeStatus === 'partial' ? 'warning' : 'info'}>
-                        {s.feeStatus === 'paid' ? '✓ Fees Aayi' : `${s.feeStatus} · ${formatINR(s.monthlyFee - s.feePaid)}`}
+                        {s.feeStatus === 'paid' ? 'Paid' : `Due ${formatINR(s.monthlyFee - s.feePaid)}`}
                       </Badge>
                     </td>
                   </tr>
@@ -115,7 +115,7 @@ export const TmsStudentsPage: React.FC = () => {
           </>
         }
       >
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid sm:grid-cols-2 gap-3.5">
           <div className="sm:col-span-2"><Label>Student Full Name *</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Kabir Sharma" /></div>
           <div>
             <Label>Batch (11–12)</Label>

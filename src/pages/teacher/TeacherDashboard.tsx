@@ -83,7 +83,7 @@ export const TeacherDashboard: React.FC = () => {
                   className="p-3.5 rounded-lg border border-border bg-surface hover:border-navy/30 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-start gap-3.5">
-                    <div className="text-xs font-mono font-semibold text-navy dark:text-gold w-20 shrink-0 pt-0.5">
+                    <div className="text-xs font-semibold text-copper-700 dark:text-copper-300 tabular-nums w-20 shrink-0 pt-0.5">
                       {formatTime12(slot.startTime)}
                     </div>
                     <div>

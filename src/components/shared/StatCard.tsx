@@ -12,12 +12,12 @@ export const StatCard: React.FC<{
   className?: string;
   onClick?: () => void;
 }> = ({ label, value, hint, trend, trendTone = 'neutral', icon, accent = 'navy', className, onClick }) => {
-  const accentStrip = {
-    navy: 'bg-navy dark:bg-navy-200',
-    gold: 'bg-gold',
-    burgundy: 'bg-burgundy',
-    success: 'bg-verdigris',
-    danger: 'bg-oxide',
+  const valueTone = {
+    navy: 'text-foreground',
+    gold: 'text-copper-700 dark:text-copper-300',
+    burgundy: 'text-burgundy dark:text-copper-200',
+    success: 'text-verdigris dark:text-emerald-400',
+    danger: 'text-oxide dark:text-red-400',
   };
   const trendClass =
     trendTone === 'up'
@@ -30,21 +30,22 @@ export const StatCard: React.FC<{
     <div
       onClick={onClick}
       className={cn(
-        'relative rounded-lg border border-border bg-surface p-4 shadow-card card-tactile overflow-hidden',
+        'rounded-[4px] border border-border bg-surface p-5 card-tactile',
         onClick && 'cursor-pointer',
         className
       )}
     >
-      <div className={cn('absolute top-0 left-0 right-0 h-[2px]', accentStrip[accent])} />
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-[12.5px] font-medium text-muted-foreground">{label}</div>
-        {icon && <div className="text-muted-foreground/75 shrink-0">{icon}</div>}
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">{label}</div>
+        {icon && <div className="text-muted-foreground/70 shrink-0">{icon}</div>}
       </div>
-      <div className="mt-2.5 flex items-baseline gap-2">
-        <span className="font-display text-[26px] leading-tight font-semibold tracking-tight text-foreground tabular-nums">{value}</span>
-        {trend && <span className={cn('text-xs font-medium tabular-nums', trendClass)}>{trend}</span>}
+      <div className="mt-3 flex items-baseline gap-2.5">
+        <span className={cn('font-display text-[28px] leading-none font-medium tracking-[-0.03em] tabular-nums', valueTone[accent])}>
+          {value}
+        </span>
+        {trend && <span className={cn('text-[11.5px] font-medium tabular-nums', trendClass)}>{trend}</span>}
       </div>
-      {hint && <div className="mt-1.5 text-xs text-muted-foreground truncate">{hint}</div>}
+      {hint && <div className="mt-2 text-[12px] text-muted-foreground truncate">{hint}</div>}
     </div>
   );
 };

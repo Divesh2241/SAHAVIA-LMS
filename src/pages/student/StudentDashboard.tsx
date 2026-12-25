@@ -2,8 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  CreditCard,
   FileText,
   PlayCircle,
   Radio,
@@ -11,10 +11,10 @@ import {
 import { PageHeader } from '@/components/shared/PageHeader';
 import { StatCard } from '@/components/shared/StatCard';
 import { AttendanceRing } from '@/components/shared/StudioPrimitives';
-import { FeeBadge, SubmissionBadge } from '@/components/shared/StatusBadge';
+import { SubmissionBadge } from '@/components/shared/StatusBadge';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ProgressBar } from '@/components/ui';
 import { useApp } from '@/store/AppContext';
-import { formatDateShort, formatINR, formatTime12, getInvoiceBalance, TODAY_DOW } from '@/lib/utils';
+import { formatDateShort, formatTime12, TODAY_DOW } from '@/lib/utils';
 
 export const StudentDashboard: React.FC = () => {
   const { state, getStudentAttendanceStats } = useApp();
@@ -57,14 +57,14 @@ export const StudentDashboard: React.FC = () => {
       <PageHeader
         eyebrow={`${batch?.name || `Class ${student.classLevel}`} · Roll No ${student.rollNo}`}
         title={`Welcome, ${student.fullName}`}
-        description="Your next class, attendance standing, pending homework, catch-up recordings, marks, and fees in one calm view."
+        description="Your next class, attendance standing, pending homework, catch-up recordings, and latest results."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => navigate('/student/exams')}>
               <FileText className="h-3.5 w-3.5" /> Report Card
             </Button>
             <Button size="sm" onClick={() => navigate('/student/live-classes')}>
-              <Radio className="h-3.5 w-3.5 text-red-400" /> {liveNow ? 'Join Live Class' : 'Live Classes'}
+              <Radio className="h-3.5 w-3.5" /> {liveNow ? 'Join Live Class' : 'Live Classes'}
             </Button>
           </>
         }
@@ -72,26 +72,28 @@ export const StudentDashboard: React.FC = () => {
 
       {/* Next Class Hero */}
       {nextSlot && (
-        <div className="rounded-xl bg-navy text-white p-5 sm:p-6 border-b-4 border-gold flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-elevated">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge tone="danger" className="bg-red-700 border-red-500 text-white">
-                {liveNow ? 'LIVE NOW' : 'NEXT CLASS'}
-              </Badge>
-              <span className="text-xs text-white/75 font-mono">
+        <div className="rounded-[4px] sahavia-obsidian text-white p-6 sm:p-8 border border-[#2B2A27] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#D98C60]">
+                <span className="eyebrow-dot" />
+                {liveNow ? 'Live Now' : 'Next Class'}
+              </span>
+              <span className="text-[12.5px] text-white/60 tabular-nums">
                 {formatTime12(nextSlot.startTime)} – {formatTime12(nextSlot.endTime)} · {nextSlot.room}
               </span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold">{nextSub?.name}</h2>
-            <p className="text-xs sm:text-sm text-white/80">
+            <h2 className="font-display text-2xl sm:text-[32px] font-medium tracking-[-0.03em]">{nextSub?.name}</h2>
+            <p className="text-[13.5px] text-white/70">
               {nextSlot.topicHint} · Faculty: {nextTeacher?.fullName}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <Button variant="gold" onClick={() => navigate('/student/live-classes')}>
-              <Radio className="h-4 w-4" /> Join Session
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Button onClick={() => navigate('/student/live-classes')}>
+              <span>Join Session</span>
+              <ArrowUpRight className="h-4 w-4" />
             </Button>
-            <Button variant="outline" className="bg-white/10 border-white/25 text-white hover:bg-white/20" onClick={() => navigate('/student/attendance')}>
+            <Button variant="outline" className="bg-transparent border-white/25 text-white hover:bg-white/10 hover:border-white/40" onClick={() => navigate('/student/attendance')}>
               QR Check-In
             </Button>
           </div>
@@ -106,7 +108,7 @@ export const StudentDashboard: React.FC = () => {
         >
           <AttendanceRing percent={att.percent} size={64} strokeWidth={8} />
           <div className="min-w-0">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Attendance</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Attendance</div>
             <div className="text-xs font-semibold text-foreground mt-0.5">{att.present + att.late} / {att.total} classes</div>
             <div className="text-[11px] text-muted-foreground">{att.percent >= 75 ? 'Standing healthy' : 'Below 75% warning'}</div>
           </div>
@@ -166,7 +168,7 @@ export const StudentDashboard: React.FC = () => {
               return (
                 <div key={slot.id} className="p-3 rounded-md border border-border flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-mono font-semibold text-navy dark:text-gold w-20 shrink-0">{formatTime12(slot.startTime)}</span>
+                    <span className="font-semibold text-copper-700 dark:text-copper-300 tabular-nums w-20 shrink-0">{formatTime12(slot.startTime)}</span>
                     <div className="min-w-0">
                       <div className="font-semibold truncate">{s?.name} ({t?.fullName})</div>
                       <div className="text-[11px] text-muted-foreground truncate">{slot.topicHint} · {slot.room}</div>

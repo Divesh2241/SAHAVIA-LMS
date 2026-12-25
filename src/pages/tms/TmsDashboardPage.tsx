@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Bell, BookOpen, Calendar, Clock, Send } from 'lucide-react';
+import { ArrowUpRight, Bell, BookOpen, Calendar, Clock, Send } from 'lucide-react';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { AttendanceRing } from '@/components/shared/StudioPrimitives';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
@@ -16,7 +17,7 @@ export const TmsDashboardPage: React.FC = () => {
   const student = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
 
   // =========================================================================
-  // 1. STUDENT HOME — ZERO FEE MESSAGES, SUPER CALM & CLEAN
+  // 1. STUDENT HOME — ZERO FEE MESSAGES, ULTRA CLEAN
   //    (Today's Classes · My Attendance · Homework Assigned · Notifications)
   // =========================================================================
   if (role === 'student') {
@@ -32,33 +33,38 @@ export const TmsDashboardPage: React.FC = () => {
 
     return (
       <div className="space-y-8">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-foreground">Hello, {student.fullName}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Class {student.classLevel} · Roll #{student.rollNo} · Saturday, 26 Dec
-          </p>
-        </div>
+        <PageHeader
+          eyebrow={`Class ${student.classLevel} · Roll #${student.rollNo} · Saturday, 26 Dec`}
+          title={`Hello, ${student.fullName}`}
+          description="Your classes today, attendance standing, assigned homework, and latest academy notices."
+          actions={
+            <Button variant="outline" onClick={() => navigate('/tms/academics')}>
+              <span>Homework &amp; Marks</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Button>
+          }
+        />
 
         {/* Row 1: Today's Class Schedule + Attendance Summary */}
         <div className="grid lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2">
             <CardHeader className="px-6 py-4">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-gold-600" />
-                <CardTitle className="text-base font-display">Today&apos;s Classes</CardTitle>
+                <Clock className="h-4 w-4 text-copper" />
+                <CardTitle>Today&apos;s Classes</CardTitle>
               </div>
-              <span className="text-xs text-muted-foreground">{myClasses.length} sessions</span>
+              <span className="text-[12px] text-muted-foreground tabular-nums">{myClasses.length} sessions</span>
             </CardHeader>
             <CardContent className="p-0 divide-y divide-border">
               {myClasses.map((cls) => (
                 <div key={cls.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-[15px] text-foreground">{cls.subject}</div>
-                    <div className="text-sm text-muted-foreground mt-0.5">
+                    <div className="font-semibold text-[14.5px] text-foreground">{cls.subject}</div>
+                    <div className="text-[13px] text-muted-foreground mt-0.5">
                       {cls.teacher} · {cls.room} · {cls.topic}
                     </div>
                   </div>
-                  <span className="text-sm font-medium text-navy dark:text-gold shrink-0 tabular-nums">
+                  <span className="text-[13px] font-semibold text-copper-700 dark:text-copper-300 shrink-0 tabular-nums">
                     {cls.time}
                   </span>
                 </div>
@@ -68,22 +74,22 @@ export const TmsDashboardPage: React.FC = () => {
 
           <Card>
             <CardHeader className="px-6 py-4">
-              <CardTitle className="text-base font-display">My Attendance</CardTitle>
+              <CardTitle>My Attendance</CardTitle>
             </CardHeader>
-            <CardContent className="px-6 py-6 flex flex-col items-center text-center space-y-4">
-              <AttendanceRing percent={myAttPct} size={108} strokeWidth={8} />
+            <CardContent className="px-6 py-7 flex flex-col items-center text-center space-y-4">
+              <AttendanceRing percent={myAttPct} size={112} strokeWidth={7} />
               <div className="space-y-1">
-                <div className="text-sm font-semibold text-foreground">
+                <div className="text-[14px] font-semibold text-foreground tabular-nums">
                   {myPresent} of {myHistory.length} classes attended
                 </div>
-                <div className="text-xs text-muted-foreground">
+                <div className="text-[12.5px] text-muted-foreground">
                   Today: <span className="capitalize font-medium text-foreground">{myToday?.status || 'Pending'}</span>
                   {myToday?.arrivalTime ? ` (${myToday.arrivalTime})` : ''}
                 </div>
               </div>
               {latestTest && (
-                <div className="w-full pt-4 border-t border-border flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Latest Mark</span>
+                <div className="w-full pt-4 border-t border-border flex items-center justify-between text-[13px]">
+                  <span className="text-muted-foreground">Latest Test</span>
                   <span className="font-semibold text-foreground tabular-nums">
                     {latestTest.marks[student.id] ?? '—'} / {latestTest.maxMarks}
                   </span>
@@ -93,16 +99,16 @@ export const TmsDashboardPage: React.FC = () => {
           </Card>
         </div>
 
-        {/* Row 2: Homework Assigned + Notifications (No fee notices here!) */}
+        {/* Row 2: Homework Assigned + Notifications (zero fee alerts!) */}
         <div className="grid lg:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="px-6 py-4">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-navy dark:text-gold" />
-                <CardTitle className="text-base font-display">Homework Assigned</CardTitle>
+                <BookOpen className="h-4 w-4 text-copper" />
+                <CardTitle>Homework Assigned</CardTitle>
               </div>
               <Button variant="ghost" size="sm" onClick={() => navigate('/tms/academics')}>
-                View all <ArrowRight className="h-3.5 w-3.5" />
+                View all <ArrowUpRight className="h-3.5 w-3.5" />
               </Button>
             </CardHeader>
             <CardContent className="p-0 divide-y divide-border">
@@ -111,8 +117,8 @@ export const TmsDashboardPage: React.FC = () => {
                 return (
                   <div key={hw.id} className="px-6 py-4 flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-foreground truncate">{hw.title}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{hw.subject} · Due {hw.dueDate}</div>
+                      <div className="text-[13.5px] font-semibold text-foreground truncate">{hw.title}</div>
+                      <div className="text-[12px] text-muted-foreground mt-0.5">{hw.subject} · Due {hw.dueDate}</div>
                     </div>
                     <Badge tone={sub?.submitted ? 'success' : 'warning'}>
                       {sub?.submitted ? 'Submitted' : 'Pending'}
@@ -126,18 +132,18 @@ export const TmsDashboardPage: React.FC = () => {
           <Card>
             <CardHeader className="px-6 py-4">
               <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4 text-gold-600" />
-                <CardTitle className="text-base font-display">Notifications</CardTitle>
+                <Bell className="h-4 w-4 text-copper" />
+                <CardTitle>Notifications</CardTitle>
               </div>
               <Button variant="ghost" size="sm" onClick={() => navigate('/tms/notices')}>
-                View all <ArrowRight className="h-3.5 w-3.5" />
+                View all <ArrowUpRight className="h-3.5 w-3.5" />
               </Button>
             </CardHeader>
             <CardContent className="p-0 divide-y divide-border">
               {myNotices.slice(0, 4).map((n) => (
                 <div key={n.id} className="px-6 py-4 space-y-1">
-                  <div className="text-sm font-semibold text-foreground">{n.title}</div>
-                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{n.body}</p>
+                  <div className="text-[13.5px] font-semibold text-foreground">{n.title}</div>
+                  <p className="text-[12.5px] text-muted-foreground line-clamp-2 leading-relaxed">{n.body}</p>
                 </div>
               ))}
             </CardContent>
@@ -158,52 +164,52 @@ export const TmsDashboardPage: React.FC = () => {
 
     return (
       <div className="space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl text-foreground">Hello, {student.parentName}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Updates for {student.fullName} · Class {student.classLevel} (Roll #{student.rollNo})
-            </p>
-          </div>
-          <Button onClick={() => navigate('/tms/notices')}>Apply Leave</Button>
-        </div>
+        <PageHeader
+          eyebrow={`Parent Portal · ${student.fullName} (Class ${student.classLevel})`}
+          title={`Hello, ${student.parentName}`}
+          description="Track daily arrival time, tuition fee status, test marks, and leave requests."
+          actions={
+            <Button onClick={() => navigate('/tms/notices')}>
+              <span>Apply Leave</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Button>
+          }
+        />
 
-        {/* 3 Calm Summary Cards */}
         <div className="grid sm:grid-cols-3 gap-5">
           <Card className="p-6">
-            <div className="text-xs text-muted-foreground font-medium">Today&apos;s Attendance</div>
-            <div className="font-display text-2xl text-foreground mt-2 capitalize">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Today&apos;s Attendance</div>
+            <div className="font-display text-[26px] font-medium text-foreground mt-2.5 capitalize">
               {myToday?.status || 'Pending'}
             </div>
-            <div className="text-xs text-muted-foreground mt-1">
+            <div className="text-[12.5px] text-muted-foreground mt-1.5">
               {myToday?.arrivalTime ? `Arrived at ${myToday.arrivalTime}` : 'No arrival logged'}
             </div>
           </Card>
 
           <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/fees')}>
-            <div className="text-xs text-muted-foreground font-medium">Tuition Fees</div>
-            <div className="font-display text-2xl text-foreground mt-2 tabular-nums">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Tuition Fees</div>
+            <div className="font-display text-[26px] font-medium text-foreground mt-2.5 tabular-nums">
               {student.feeStatus === 'paid' ? 'Paid' : `${formatINR(feeBal)} Due`}
             </div>
-            <div className="text-xs text-muted-foreground mt-1">
+            <div className="text-[12.5px] text-muted-foreground mt-1.5">
               {student.feeStatus === 'paid' ? `Receipt ${student.receiptNo || ''}` : `Due by ${student.feeDueDate}`}
             </div>
           </Card>
 
           <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/academics')}>
-            <div className="text-xs text-muted-foreground font-medium">Latest Test Result</div>
-            <div className="font-display text-2xl text-foreground mt-2 tabular-nums">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Latest Test Result</div>
+            <div className="font-display text-[26px] font-medium text-foreground mt-2.5 tabular-nums">
               {latestTest ? `${latestTest.marks[student.id] ?? 0} / ${latestTest.maxMarks}` : '—'}
             </div>
-            <div className="text-xs text-muted-foreground mt-1 truncate">{latestTest?.testTitle || 'No test yet'}</div>
+            <div className="text-[12.5px] text-muted-foreground mt-1.5 truncate">{latestTest?.testTitle || 'No test yet'}</div>
           </Card>
         </div>
 
-        {/* Parent Alerts (In-App + WhatsApp) */}
         <Card>
           <CardHeader className="px-6 py-4">
-            <CardTitle className="text-base font-display">Alerts &amp; Fee Messages (App + WhatsApp)</CardTitle>
-            <span className="text-xs text-muted-foreground">{myAlerts.length} messages</span>
+            <CardTitle>Alerts &amp; Fee Messages (App + WhatsApp)</CardTitle>
+            <span className="text-[12px] text-muted-foreground tabular-nums">{myAlerts.length} messages</span>
           </CardHeader>
           <CardContent className="p-0 divide-y divide-border">
             {myAlerts.length === 0 ? (
@@ -216,11 +222,11 @@ export const TmsDashboardPage: React.FC = () => {
                       <Badge tone={a.type === 'absence' ? 'danger' : a.type === 'fee' ? 'gold' : 'navy'}>
                         {a.type}
                       </Badge>
-                      <span className="text-xs text-muted-foreground">App + WhatsApp (Demo)</span>
+                      <span className="text-[12px] text-muted-foreground">App + WhatsApp (Demo)</span>
                     </div>
-                    <span className="text-xs text-muted-foreground">{a.sentAt}</span>
+                    <span className="text-[12px] text-muted-foreground tabular-nums">{a.sentAt}</span>
                   </div>
-                  <p className="text-sm text-foreground leading-relaxed">{a.message}</p>
+                  <p className="text-[13.5px] text-foreground leading-relaxed">{a.message}</p>
                 </div>
               ))
             )}
@@ -231,8 +237,7 @@ export const TmsDashboardPage: React.FC = () => {
   }
 
   // =========================================================================
-  // 3. ADMIN / TEACHER HOME — CALM, AIRY, ZERO HOCHPOCH
-  //    (4 quiet stats · Today's Absentees · Pending Fees preview)
+  // 3. ADMIN / TEACHER HOME — CALM, ARCHITECTURAL, ZERO CLOT
   // =========================================================================
   const dayAbsentees = useMemo(
     () =>
@@ -251,47 +256,47 @@ export const TmsDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl text-foreground">
-            {role === 'admin' ? 'Academy Overview' : 'Teacher Overview'}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Classes 11 &amp; 12 · {state.students.length} students · Saturday, 26 Dec
-          </p>
-        </div>
-        <Button onClick={() => navigate('/tms/attendance')}>Mark Attendance</Button>
-      </div>
+      <PageHeader
+        eyebrow={`Classes 11 & 12 · ${state.students.length} students · Saturday, 26 Dec`}
+        title={role === 'admin' ? 'Academy Overview' : 'Teacher Overview'}
+        description="Daily attendance status, absentee alerts to parents, and pending tuition reminders."
+        actions={
+          <Button onClick={() => navigate('/tms/attendance')}>
+            <span>Mark Attendance</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </Button>
+        }
+      />
 
-      {/* 4 Clean Quiet Stat Cards */}
+      {/* 4 Minimal Architectural Metric Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
         <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/students')}>
-          <div className="text-xs text-muted-foreground">Total Students</div>
-          <div className="font-display text-3xl text-foreground mt-2 tabular-nums">{state.students.length}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Total Students</div>
+          <div className="font-display text-[32px] font-medium text-foreground mt-2.5 tabular-nums leading-none">{state.students.length}</div>
         </Card>
         <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/attendance')}>
-          <div className="text-xs text-muted-foreground">Present Today</div>
-          <div className="font-display text-3xl text-verdigris mt-2 tabular-nums">{presentToday}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Present Today</div>
+          <div className="font-display text-[32px] font-medium text-verdigris mt-2.5 tabular-nums leading-none">{presentToday}</div>
         </Card>
         <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/attendance')}>
-          <div className="text-xs text-muted-foreground">Absent Today</div>
-          <div className="font-display text-3xl text-oxide mt-2 tabular-nums">{dayAbsentees.length}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Absent Today</div>
+          <div className="font-display text-[32px] font-medium text-oxide mt-2.5 tabular-nums leading-none">{dayAbsentees.length}</div>
         </Card>
         <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/fees')}>
-          <div className="text-xs text-muted-foreground">Fees Received</div>
-          <div className="font-display text-3xl text-foreground mt-2 tabular-nums">{formatINR(feesCollected)}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Fees Received</div>
+          <div className="font-display text-[32px] font-medium text-foreground mt-2.5 tabular-nums leading-none">{formatINR(feesCollected)}</div>
         </Card>
       </div>
 
-      {/* Block 1: Today's Absentees (Clean Calm List) */}
+      {/* Block 1: Absentees */}
       <Card>
         <CardHeader className="px-6 py-4 flex-wrap">
           <div className="flex items-center gap-2.5">
             <Calendar className="h-4 w-4 text-oxide" />
-            <CardTitle className="text-base font-display">Absentees ({dayAbsentees.length})</CardTitle>
+            <CardTitle>Absentees ({dayAbsentees.length})</CardTitle>
           </div>
           <div className="flex items-center gap-2.5">
-            <Select className="h-8 w-32 text-xs" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)}>
+            <Select className="h-8 w-36 text-[12.5px]" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)}>
               {TMS_CALENDAR_DAYS.map((d) => (
                 <option key={d.date} value={d.date}>{d.label}, {d.day} Dec</option>
               ))}
@@ -314,15 +319,15 @@ export const TmsDashboardPage: React.FC = () => {
             dayAbsentees.map(({ entry, stu }) => {
               const b = state.batches.find((x) => x.id === stu.batchId);
               return (
-                <div key={stu.id} className="px-6 py-3.5 flex items-center justify-between gap-4">
+                <div key={stu.id} className="px-6 py-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-foreground">{stu.fullName}</div>
-                    <div className="text-xs text-muted-foreground">{b?.code} · Parent: {stu.parentName}</div>
+                    <div className="text-[14px] font-semibold text-foreground">{stu.fullName}</div>
+                    <div className="text-[12.5px] text-muted-foreground">{b?.code} · Parent: {stu.parentName}</div>
                   </div>
                   {entry.sharedWithParent ? (
                     <Badge tone="success">Sent</Badge>
                   ) : (
-                    <Button variant="ghost" size="sm" onClick={() => shareAbsenteesWithParents(selectedDate, [stu.id])}>
+                    <Button variant="outline" size="sm" onClick={() => shareAbsenteesWithParents(selectedDate, [stu.id])}>
                       Notify Parent
                     </Button>
                   )}
@@ -333,18 +338,18 @@ export const TmsDashboardPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Block 2: Pending Fees Summary (Strictly sends reminders to Parents!) */}
+      {/* Block 2: Pending Fees Summary */}
       <Card>
         <CardHeader className="px-6 py-4">
-          <CardTitle className="text-base font-display">Pending Fees (Notify Parents)</CardTitle>
+          <CardTitle>Pending Fees (Notify Parents)</CardTitle>
           <Button variant="ghost" size="sm" onClick={() => navigate('/tms/fees')}>
-            View all ({unpaid.length}) <ArrowRight className="h-3.5 w-3.5" />
+            View all ({unpaid.length}) <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
         </CardHeader>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-[13.5px]">
             <thead>
-              <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
+              <tr className="border-b border-border bg-surface-muted/40 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <th className="py-3 px-6">Student</th>
                 <th className="py-3 px-4">Batch</th>
                 <th className="py-3 px-4 text-right">Due</th>
@@ -356,15 +361,15 @@ export const TmsDashboardPage: React.FC = () => {
                 const b = state.batches.find((x) => x.id === s.batchId);
                 return (
                   <tr key={s.id} className="hover:bg-surface-muted/35">
-                    <td className="py-3.5 px-6">
+                    <td className="py-4 px-6">
                       <div className="font-medium text-foreground">{s.fullName}</div>
-                      <div className="text-xs text-muted-foreground">{s.parentName}</div>
+                      <div className="text-[12px] text-muted-foreground">{s.parentName}</div>
                     </td>
-                    <td className="py-3.5 px-4 text-muted-foreground">{b?.code}</td>
-                    <td className="py-3.5 px-4 text-right font-semibold tabular-nums">
+                    <td className="py-4 px-4 text-muted-foreground">{b?.code}</td>
+                    <td className="py-4 px-4 text-right font-semibold tabular-nums">
                       {formatINR(Math.max(0, s.monthlyFee - s.feePaid))}
                     </td>
-                    <td className="py-3.5 px-6 text-right">
+                    <td className="py-4 px-6 text-right">
                       <Button variant="outline" size="sm" onClick={() => sendFeeReminder(s.id)}>
                         App + WhatsApp
                       </Button>

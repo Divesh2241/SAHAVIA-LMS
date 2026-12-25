@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Copy, Printer, Receipt, Search } from 'lucide-react';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { Badge, Button, Card, Input, Label, Modal, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
 import { TmsStudent } from '@/data/tmsSeed';
@@ -34,30 +35,29 @@ export const TmsFeesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl text-foreground">
-          {isParent ? 'Fees & Receipts' : 'Fees'}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {isParent
+      <PageHeader
+        eyebrow={isParent ? 'Parent Billing & Receipts' : 'Tuition Fee Ledger · Parent Alerts Only'}
+        title={isParent ? 'Fees & Receipts' : 'Fees'}
+        description={
+          isParent
             ? 'Your ward tuition balance and downloadable receipts.'
-            : 'Fee reminders are sent exclusively to Parents via App and WhatsApp (never to students).'}
-        </p>
-      </div>
+            : 'Fee reminders are sent exclusively to Parents via App and WhatsApp (never to students).'
+        }
+      />
 
       {!isParent && (
         <div className="grid sm:grid-cols-3 gap-5">
           <Card className="p-5">
-            <div className="text-xs text-muted-foreground">Expected (Dec)</div>
-            <div className="font-display text-2xl text-foreground mt-2 tabular-nums">{formatINR(expected)}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Expected (Dec)</div>
+            <div className="font-display text-[28px] font-medium text-foreground mt-2 tabular-nums leading-none">{formatINR(expected)}</div>
           </Card>
           <Card className="p-5">
-            <div className="text-xs text-muted-foreground">Received</div>
-            <div className="font-display text-2xl text-verdigris mt-2 tabular-nums">{formatINR(collected)}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Received</div>
+            <div className="font-display text-[28px] font-medium text-verdigris mt-2 tabular-nums leading-none">{formatINR(collected)}</div>
           </Card>
           <Card className="p-5">
-            <div className="text-xs text-muted-foreground">Pending</div>
-            <div className="font-display text-2xl text-oxide mt-2 tabular-nums">{formatINR(pending)}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Pending</div>
+            <div className="font-display text-[28px] font-medium text-oxide mt-2 tabular-nums leading-none">{formatINR(pending)}</div>
           </Card>
         </div>
       )}
@@ -80,9 +80,9 @@ export const TmsFeesPage: React.FC = () => {
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-[13.5px]">
             <thead>
-              <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
+              <tr className="border-b border-border bg-surface-muted/40 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 <th className="py-3.5 px-6">Student &amp; Parent</th>
                 <th className="py-3.5 px-4 text-right">Balance</th>
                 <th className="py-3.5 px-4">Status</th>
@@ -94,17 +94,17 @@ export const TmsFeesPage: React.FC = () => {
                 const bal = Math.max(0, stu.monthlyFee - stu.feePaid);
                 return (
                   <tr key={stu.id} className="hover:bg-surface-muted/35">
-                    <td className="py-3.5 px-6">
+                    <td className="py-4 px-6">
                       <div className="font-medium text-foreground">{stu.fullName}</div>
-                      <div className="text-xs text-muted-foreground">{stu.parentName} · {stu.parentPhone}</div>
+                      <div className="text-[12px] text-muted-foreground">{stu.parentName} · {stu.parentPhone}</div>
                     </td>
-                    <td className="py-3.5 px-4 text-right font-semibold tabular-nums">{formatINR(bal)}</td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-4 text-right font-semibold tabular-nums">{formatINR(bal)}</td>
+                    <td className="py-4 px-4">
                       <Badge tone={stu.feeStatus === 'paid' ? 'success' : stu.feeStatus === 'overdue' ? 'danger' : stu.feeStatus === 'partial' ? 'warning' : 'info'}>
                         {stu.feeStatus === 'paid' ? 'Paid' : stu.feeStatus.charAt(0).toUpperCase() + stu.feeStatus.slice(1)}
                       </Badge>
                     </td>
-                    <td className="py-3.5 px-6">
+                    <td className="py-4 px-6">
                       <div className="flex items-center justify-end gap-2">
                         {bal > 0 && canManage && (
                           <Button variant="outline" size="sm" onClick={() => setReminderPreview(sendFeeReminder(stu.id))}>
@@ -180,7 +180,7 @@ export const TmsFeesPage: React.FC = () => {
           <>
             <Button variant="outline" onClick={() => {
               navigator.clipboard?.writeText(reminderPreview || '').catch(() => {});
-              toast.success('Copied WhatsApp reminder!');
+              toast.success('Copied WhatsApp reminder');
             }}>
               <Copy className="h-3.5 w-3.5" /> Copy for WhatsApp
             </Button>
@@ -188,7 +188,7 @@ export const TmsFeesPage: React.FC = () => {
           </>
         }
       >
-        <div className="rounded-lg border border-border bg-surface-muted/50 p-4 text-sm leading-relaxed">
+        <div className="rounded-[3px] border border-border bg-surface-muted/50 p-4 text-[13.5px] leading-relaxed">
           {reminderPreview}
         </div>
       </Modal>
@@ -206,21 +206,21 @@ export const TmsFeesPage: React.FC = () => {
             </>
           }
         >
-          <div className="space-y-4 text-sm p-2">
+          <div className="space-y-4 text-sm p-1">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <div className="font-display text-lg">B.S. Academy</div>
+                <div className="font-display text-lg font-semibold">B.S. Academy</div>
                 <div className="text-xs text-muted-foreground">Sector 7, Karnal</div>
               </div>
               <Badge tone="gold">Demo</Badge>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div><span className="text-muted-foreground block">Student</span><strong>{receiptStu.fullName}</strong></div>
-              <div><span className="text-muted-foreground block">Receipt</span><strong className="font-mono">{receiptStu.receiptNo}</strong></div>
+              <div><span className="text-muted-foreground block">Receipt</span><strong className="tabular-nums">{receiptStu.receiptNo}</strong></div>
               <div><span className="text-muted-foreground block">Parent</span>{receiptStu.parentName}</div>
               <div><span className="text-muted-foreground block">Paid On</span>{receiptStu.lastPaidDate || 'Dec 2026'}</div>
             </div>
-            <div className="border-t border-border pt-3 flex justify-between font-semibold">
+            <div className="border-t border-border pt-3 flex justify-between font-semibold tabular-nums">
               <span>Amount Received</span>
               <span>{formatINR(receiptStu.feePaid)}</span>
             </div>

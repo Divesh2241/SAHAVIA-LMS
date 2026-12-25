@@ -12,32 +12,32 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', type = 'button', ...props }, ref) => {
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
       primary:
-        'bg-navy text-white hover:bg-navy-700 dark:bg-gold dark:text-navy-950 dark:hover:bg-gold-400 shadow-subtle',
+        'bg-copper text-white hover:bg-copper-600 dark:bg-copper dark:text-white dark:hover:bg-copper-400',
       secondary:
-        'bg-burgundy text-white hover:bg-burgundy-700 shadow-subtle',
+        'bg-ink text-stonebg-50 hover:bg-ink-700 dark:bg-stonebg-200 dark:text-ink dark:hover:bg-white',
       gold:
-        'bg-gold text-navy-950 hover:bg-gold-400 font-semibold shadow-subtle',
+        'bg-copper text-white hover:bg-copper-600 font-medium',
       success:
-        'bg-emerald-700 text-white hover:bg-emerald-800 shadow-subtle',
+        'bg-verdigris text-white hover:bg-[#18543A]',
       outline:
-        'border border-border bg-surface text-foreground hover:bg-surface-muted',
+        'border border-stonebg-400 dark:border-border bg-surface text-foreground hover:bg-surface-muted hover:border-ink/40 dark:hover:border-copper/50',
       ghost:
-        'text-foreground/80 hover:bg-surface-muted hover:text-foreground',
+        'text-foreground/75 hover:bg-surface-muted hover:text-foreground',
       danger:
-        'bg-red-700 text-white hover:bg-red-800 shadow-subtle',
+        'bg-oxide text-white hover:bg-[#8E2823]',
     };
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-      sm: 'h-8 px-3 text-xs gap-1.5 rounded-md',
-      md: 'h-9 px-3.5 text-sm gap-2 rounded-md',
-      lg: 'h-11 px-5 text-sm gap-2 rounded-md',
-      icon: 'h-9 w-9 p-0 rounded-md',
+      sm: 'h-8 px-3.5 text-[12.5px] gap-1.5 rounded-[3px]',
+      md: 'h-9 px-4 text-[13px] gap-2 rounded-[3px]',
+      lg: 'h-11 px-6 text-[13.5px] gap-2.5 rounded-[3px]',
+      icon: 'h-9 w-9 p-0 rounded-[3px]',
     };
     return (
       <button
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+          'inline-flex items-center justify-center font-medium tracking-[-0.005em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
           variants[variant],
           sizes[size],
           className
@@ -53,7 +53,7 @@ Button.displayName = 'Button';
 export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...props }) => (
   <div
     className={cn(
-      'rounded-lg border border-border bg-surface text-foreground shadow-card',
+      'rounded-[4px] border border-border bg-surface text-foreground',
       className
     )}
     {...props}
@@ -65,7 +65,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ cla
 );
 
 export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({ className, ...props }) => (
-  <h3 className={cn('text-sm font-semibold tracking-tight text-foreground', className)} {...props} />
+  <h3 className={cn('text-[14.5px] font-semibold tracking-[-0.02em] text-foreground font-display', className)} {...props} />
 );
 
 export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...props }) => (
@@ -79,19 +79,19 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 export const Badge: React.FC<BadgeProps> = ({ className, tone = 'neutral', ...props }) => {
   const tones: Record<NonNullable<BadgeProps['tone']>, string> = {
-    neutral: 'bg-surface-muted text-foreground/80 border-border',
-    navy: 'bg-navy-50 text-navy border-navy-100 dark:bg-navy-800/70 dark:text-navy-100 dark:border-navy-600/50',
-    gold: 'bg-gold-50 text-gold-700 border-gold-200 dark:bg-gold-600/20 dark:text-gold-200 dark:border-gold-500/30',
+    neutral: 'bg-surface-muted text-foreground/75 border-border',
+    navy: 'bg-ink-50 text-ink border-ink-200 dark:bg-ink-700/80 dark:text-stonebg-100 dark:border-white/15',
+    gold: 'bg-copper-50 text-copper-700 border-copper-200 dark:bg-copper/20 dark:text-copper-200 dark:border-copper/35',
     burgundy: 'bg-burgundy-50 text-burgundy border-burgundy-100 dark:bg-burgundy/25 dark:text-burgundy-100 dark:border-burgundy/40',
-    success: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
-    warning: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
-    danger: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60',
-    info: 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60',
+    success: 'bg-verdigris-50 text-verdigris border-[#C4DDD0] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
+    warning: 'bg-[#FBF3E6] text-[#9A5D12] border-[#E7CEAA] dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
+    danger: 'bg-oxide-50 text-oxide border-[#E4BFBC] dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60',
+    info: 'bg-[#EDF2F5] text-[#3B5263] border-[#C8D6E0] dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60',
   };
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 px-2.5 py-0.5 text-[11.5px] font-medium rounded-full border whitespace-nowrap',
+        'inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-[2px] border whitespace-nowrap tracking-[0.01em]',
         tones[tone],
         className
       )}
@@ -106,7 +106,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-md border border-input bg-surface px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+        'flex h-9 w-full rounded-[3px] border border-input bg-surface px-3 py-1.5 text-[13.5px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-copper focus-visible:border-copper disabled:opacity-50 transition-colors',
         className
       )}
       {...props}
@@ -120,7 +120,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
     <select
       ref={ref}
       className={cn(
-        'flex h-9 w-full rounded-md border border-input bg-surface px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+        'flex h-9 w-full rounded-[3px] border border-input bg-surface px-3 py-1.5 text-[13.5px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-copper focus-visible:border-copper disabled:opacity-50 transition-colors',
         className
       )}
       {...props}
@@ -134,7 +134,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
     <textarea
       ref={ref}
       className={cn(
-        'flex min-h-[84px] w-full rounded-md border border-input bg-surface px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+        'flex min-h-[88px] w-full rounded-[3px] border border-input bg-surface px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-copper focus-visible:border-copper disabled:opacity-50 transition-colors',
         className
       )}
       {...props}
@@ -144,7 +144,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 Textarea.displayName = 'Textarea';
 
 export const Label: React.FC<React.LabelHTMLAttributes<HTMLLabelElement>> = ({ className, ...props }) => (
-  <label className={cn('text-xs font-medium text-foreground/85 block mb-1.5', className)} {...props} />
+  <label className={cn('text-[12px] font-medium text-foreground/85 block mb-1.5', className)} {...props} />
 );
 
 // ---------- MODAL / DIALOG ----------
@@ -169,7 +169,7 @@ export const Modal: React.FC<{
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/55 backdrop-blur-[2px] no-print-bg"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/60 backdrop-blur-[2px] no-print-bg"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -177,27 +177,27 @@ export const Modal: React.FC<{
     >
       <div
         className={cn(
-          'w-full rounded-lg border border-border bg-surface shadow-elevated flex flex-col max-h-[90vh] overflow-hidden print-surface',
+          'w-full rounded-[4px] border border-border bg-surface shadow-elevated flex flex-col max-h-[90vh] overflow-hidden print-surface',
           maxWidth
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-4 no-print">
+        <div className="px-6 py-4 border-b border-border flex items-start justify-between gap-4 no-print">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-foreground font-display text-lg leading-tight">{title}</h2>
-            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
+            <h2 className="text-[17px] font-semibold text-foreground font-display leading-tight tracking-[-0.025em]">{title}</h2>
+            {subtitle && <p className="text-[12.5px] text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-colors"
+            className="p-1.5 rounded-[3px] text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-colors"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        <div className="p-6 overflow-y-auto flex-1">{children}</div>
         {footer && (
-          <div className="px-5 py-3.5 border-t border-border bg-surface-muted/40 flex items-center justify-end gap-2 no-print">
+          <div className="px-6 py-3.5 border-t border-border bg-surface-muted/45 flex items-center justify-end gap-2.5 no-print">
             {footer}
           </div>
         )}
@@ -213,7 +213,7 @@ export const Tabs: React.FC<{
   onChange: (key: string) => void;
   className?: string;
 }> = ({ tabs, active, onChange, className }) => (
-  <div className={cn('inline-flex items-center gap-1 p-1 rounded-md bg-surface-muted border border-border overflow-x-auto max-w-full', className)}>
+  <div className={cn('inline-flex items-center gap-0.5 p-1 rounded-[3px] bg-surface-muted border border-border overflow-x-auto max-w-full', className)}>
     {tabs.map((tab) => {
       const isActive = tab.key === active;
       return (
@@ -222,18 +222,18 @@ export const Tabs: React.FC<{
           type="button"
           onClick={() => onChange(tab.key)}
           className={cn(
-            'px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap inline-flex items-center gap-1.5',
+            'px-3.5 py-1.5 text-[12.5px] font-medium rounded-[2px] transition-colors whitespace-nowrap inline-flex items-center gap-1.5',
             isActive
-              ? 'bg-surface text-foreground shadow-subtle border border-border/80'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'bg-ink text-white dark:bg-copper dark:text-white'
+              : 'text-muted-foreground hover:text-foreground hover:bg-surface/60'
           )}
         >
           <span>{tab.label}</span>
           {typeof tab.count === 'number' && (
             <span
               className={cn(
-                'px-1.5 py-0.2 text-[10px] rounded-full tabular-nums',
-                isActive ? 'bg-navy-50 text-navy dark:bg-gold/20 dark:text-gold-200' : 'bg-background text-muted-foreground'
+                'px-1.5 py-0.2 text-[10.5px] rounded-[2px] tabular-nums',
+                isActive ? 'bg-white/20 text-white' : 'bg-background text-muted-foreground'
               )}
             >
               {tab.count}
@@ -259,7 +259,7 @@ export const Switch: React.FC<{ checked: boolean; onChange: (v: boolean) => void
     onClick={() => onChange(!checked)}
     className={cn(
       'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-      checked ? 'bg-navy dark:bg-gold' : 'bg-border'
+      checked ? 'bg-copper' : 'bg-border'
     )}
   >
     <span
@@ -279,10 +279,10 @@ export const EmptyState: React.FC<{
   action?: React.ReactNode;
 }> = ({ icon, title, description, action }) => (
   <div className="flex flex-col items-center justify-center text-center py-12 px-6">
-    <div className="h-11 w-11 rounded-full bg-surface-muted border border-border flex items-center justify-center text-muted-foreground mb-3">
+    <div className="h-11 w-11 rounded-[4px] bg-surface-muted border border-border flex items-center justify-center text-muted-foreground mb-3">
       {icon}
     </div>
-    <h4 className="text-sm font-semibold text-foreground">{title}</h4>
+    <h4 className="text-sm font-semibold text-foreground font-display">{title}</h4>
     <p className="text-xs text-muted-foreground max-w-sm mt-1">{description}</p>
     {action && <div className="mt-4">{action}</div>}
   </div>
@@ -290,7 +290,7 @@ export const EmptyState: React.FC<{
 
 // ---------- SKELETON ----------
 export const Skeleton: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('animate-pulse rounded-md bg-surface-muted', className)} />
+  <div className={cn('animate-pulse rounded-[3px] bg-surface-muted', className)} />
 );
 
 // ---------- PROGRESS BAR ----------
@@ -301,15 +301,15 @@ export const ProgressBar: React.FC<{ value: number; className?: string; tone?: '
 }) => {
   const pct = Math.max(0, Math.min(100, value));
   const barColors = {
-    navy: 'bg-navy dark:bg-gold',
-    gold: 'bg-gold',
-    success: 'bg-emerald-600',
-    danger: 'bg-red-600',
+    navy: 'bg-ink dark:bg-copper',
+    gold: 'bg-copper',
+    success: 'bg-verdigris',
+    danger: 'bg-oxide',
     burgundy: 'bg-burgundy',
   };
   return (
-    <div className={cn('h-1.5 w-full rounded-full bg-surface-muted overflow-hidden', className)}>
-      <div className={cn('h-full rounded-full transition-all duration-300', barColors[tone])} style={{ width: `${pct}%` }} />
+    <div className={cn('h-1.5 w-full rounded-[1px] bg-surface-muted overflow-hidden', className)}>
+      <div className={cn('h-full transition-all duration-300', barColors[tone])} style={{ width: `${pct}%` }} />
     </div>
   );
 };
