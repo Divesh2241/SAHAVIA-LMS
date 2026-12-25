@@ -1,124 +1,143 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Bell,
-  BookOpen,
-  CalendarCheck,
-  CheckCircle2,
-  Clock,
-  IndianRupee,
-  Lock,
-  Share2,
-  Users,
-  Video,
-} from 'lucide-react';
-import { PageHeader } from '@/components/shared/PageHeader';
-import { StatCard } from '@/components/shared/StatCard';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { ArrowRight, Bell, BookOpen, Calendar, Clock, Send } from 'lucide-react';
+import { AttendanceRing } from '@/components/shared/StudioPrimitives';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
-import { TMS_CALENDAR_DAYS, TMS_TODAY } from '@/data/tmsSeed';
-import { cn, formatINR } from '@/lib/utils';
+import { TMS_CALENDAR_DAYS, TMS_TODAY, TMS_TODAY_CLASSES } from '@/data/tmsSeed';
+import { formatINR } from '@/lib/utils';
 
 export const TmsDashboardPage: React.FC = () => {
-  const { state, shareAbsenteesWithParents, recordFeePayment } = useTms();
+  const { state, shareAbsenteesWithParents, sendFeeReminder } = useTms();
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState(TMS_TODAY);
 
   const role = state.activeRole;
   const student = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
 
-  const dayAbsentees = useMemo(() => {
-    const absEntries = state.attendance.filter((a) => a.date === selectedDate && a.status === 'absent');
-    return absEntries
-      .map((a) => ({ entry: a, stu: state.students.find((s) => s.id === a.studentId)! }))
-      .filter((x) => Boolean(x.stu));
-  }, [state.attendance, state.students, selectedDate]);
-
-  const todayPresentCount = state.attendance.filter(
-    (a) => a.date === TMS_TODAY && (a.status === 'present' || a.status === 'late')
-  ).length;
-  const feesExpected = state.students.reduce((a, s) => a + s.monthlyFee, 0);
-  const feesCollected = state.students.reduce((a, s) => a + s.feePaid, 0);
-  const feesPending = Math.max(0, feesExpected - feesCollected);
-  const unpaidStudents = state.students.filter((s) => s.feeStatus !== 'paid');
-  const pendingLeaves = state.leaves.filter((l) => l.status === 'pending').length;
-
-  // ---------- STUDENT PORTAL (SUPER SIMPLE, LEAVE LOCKED) ----------
+  // =========================================================================
+  // 1. STUDENT HOME — ZERO FEE MESSAGES, SUPER CALM & CLEAN
+  //    (Today's Classes · My Attendance · Homework Assigned · Notifications)
+  // =========================================================================
   if (role === 'student') {
-    const myToday = state.attendance.find((a) => a.studentId === student.id && a.date === TMS_TODAY);
+    const myClasses = TMS_TODAY_CLASSES.filter((c) => c.batchId === student.batchId);
+    const myHistory = state.attendance.filter((a) => a.studentId === student.id);
+    const myPresent = myHistory.filter((a) => a.status === 'present' || a.status === 'late').length;
+    const myAttPct = myHistory.length ? Math.round((myPresent / myHistory.length) * 100) : 100;
+    const myToday = myHistory.find((a) => a.date === TMS_TODAY);
+
     const myHw = state.homework.filter((h) => h.batchId === student.batchId);
-    const myResults = state.results.filter((r) => r.batchId === student.batchId && r.published);
-    const myMedia = state.media.filter((m) => m.batchId === student.batchId);
     const myNotices = state.notices.filter((n) => n.audience === 'all' || n.audience === student.batchId);
+    const latestTest = state.results.find((r) => r.batchId === student.batchId && r.published);
 
     return (
-      <div className="space-y-6">
-        <PageHeader
-          eyebrow={`Class ${student.classLevel} · Roll #${student.rollNo} · Tuition Portal`}
-          title={`Hi, ${student.fullName}`}
-          description="Your notices, homework, marks, and missed-class recordings in one simple screen."
-        />
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <StatCard
-            label="Today's Status"
-            value={myToday ? myToday.status.charAt(0).toUpperCase() + myToday.status.slice(1) : 'Pending'}
-            hint={myToday?.arrivalTime ? `Arrived at ${myToday.arrivalTime}` : 'Marked by teacher/admin only'}
-            accent={myToday?.status === 'absent' ? 'danger' : 'success'}
-          />
-          <StatCard label="Pending Homework" value={myHw.length} hint="Active assignments" accent="gold" onClick={() => navigate('/tms/academics')} />
-          <StatCard
-            label="Latest Marks"
-            value={myResults[0] ? `${myResults[0].marks[student.id] ?? 0}/${myResults[0].maxMarks}` : '—'}
-            hint={myResults[0]?.testTitle || 'No tests yet'}
-            accent="navy"
-            onClick={() => navigate('/tms/academics')}
-          />
-          <StatCard
-            label="Leave Requests"
-            value="Parent Only"
-            hint="Only parents can apply"
-            accent="burgundy"
-            onClick={() => navigate('/tms/notices')}
-          />
+      <div className="space-y-8">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl text-foreground">Hello, {student.fullName}</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Class {student.classLevel} · Roll #{student.rollNo} · Saturday, 26 Dec
+          </p>
         </div>
 
-        <div className="rounded-lg border border-amber-200 bg-amber-50/80 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
-          <Lock className="h-4 w-4 shrink-0" />
-          <span><strong>Attendance &amp; Leave Rule:</strong> Attendance is marked only by your Teacher/Admin. Leave applications can only be submitted from your Parent login.</span>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-5">
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-2"><Bell className="h-4 w-4 text-burgundy" /><CardTitle>Admin &amp; Teacher Notices</CardTitle></div>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/tms/notices')}>All <ArrowRight className="h-3.5 w-3.5" /></Button>
+        {/* Row 1: Today's Class Schedule + Attendance Summary */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          <Card className="lg:col-span-2">
+            <CardHeader className="px-6 py-4">
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-gold-600" />
+                <CardTitle className="text-base font-display">Today&apos;s Classes</CardTitle>
+              </div>
+              <span className="text-xs text-muted-foreground">{myClasses.length} sessions</span>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              {myNotices.slice(0, 3).map((n) => (
-                <div key={n.id} className="p-3 rounded-md border border-border space-y-1">
-                  <div className="flex justify-between gap-2"><span className="font-semibold text-sm">{n.title}</span><Badge tone={n.authorRole === 'admin' ? 'navy' : 'gold'}>{n.authorRole}</Badge></div>
-                  <p className="text-muted-foreground">{n.body}</p>
+            <CardContent className="p-0 divide-y divide-border">
+              {myClasses.map((cls) => (
+                <div key={cls.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-[15px] text-foreground">{cls.subject}</div>
+                    <div className="text-sm text-muted-foreground mt-0.5">
+                      {cls.teacher} · {cls.room} · {cls.topic}
+                    </div>
+                  </div>
+                  <span className="text-sm font-medium text-navy dark:text-gold shrink-0 tabular-nums">
+                    {cls.time}
+                  </span>
                 </div>
               ))}
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader>
-              <div className="flex items-center gap-2"><Video className="h-4 w-4 text-navy dark:text-gold" /><CardTitle>Live Video &amp; Missed-Class Notes</CardTitle></div>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/tms/academics')}>Open <ArrowRight className="h-3.5 w-3.5" /></Button>
+            <CardHeader className="px-6 py-4">
+              <CardTitle className="text-base font-display">My Attendance</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              {myMedia.slice(0, 3).map((m) => (
-                <div key={m.id} className="p-3 rounded-md border border-border flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-semibold text-sm truncate">{m.title}</div>
-                    <div className="text-muted-foreground">{m.subject} · {m.timingOrSize}</div>
+            <CardContent className="px-6 py-6 flex flex-col items-center text-center space-y-4">
+              <AttendanceRing percent={myAttPct} size={108} strokeWidth={8} />
+              <div className="space-y-1">
+                <div className="text-sm font-semibold text-foreground">
+                  {myPresent} of {myHistory.length} classes attended
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Today: <span className="capitalize font-medium text-foreground">{myToday?.status || 'Pending'}</span>
+                  {myToday?.arrivalTime ? ` (${myToday.arrivalTime})` : ''}
+                </div>
+              </div>
+              {latestTest && (
+                <div className="w-full pt-4 border-t border-border flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Latest Mark</span>
+                  <span className="font-semibold text-foreground tabular-nums">
+                    {latestTest.marks[student.id] ?? '—'} / {latestTest.maxMarks}
+                  </span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Row 2: Homework Assigned + Notifications (No fee notices here!) */}
+        <div className="grid lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader className="px-6 py-4">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-navy dark:text-gold" />
+                <CardTitle className="text-base font-display">Homework Assigned</CardTitle>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/tms/academics')}>
+                View all <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0 divide-y divide-border">
+              {myHw.slice(0, 4).map((hw) => {
+                const sub = state.submissions.find((s) => s.homeworkId === hw.id && s.studentId === student.id);
+                return (
+                  <div key={hw.id} className="px-6 py-4 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-foreground truncate">{hw.title}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">{hw.subject} · Due {hw.dueDate}</div>
+                    </div>
+                    <Badge tone={sub?.submitted ? 'success' : 'warning'}>
+                      {sub?.submitted ? 'Submitted' : 'Pending'}
+                    </Badge>
                   </div>
-                  <Badge tone={m.kind === 'live' ? 'danger' : m.kind === 'recording' ? 'gold' : 'info'}>{m.kind}</Badge>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="px-6 py-4">
+              <div className="flex items-center gap-2">
+                <Bell className="h-4 w-4 text-gold-600" />
+                <CardTitle className="text-base font-display">Notifications</CardTitle>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/tms/notices')}>
+                View all <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0 divide-y divide-border">
+              {myNotices.slice(0, 4).map((n) => (
+                <div key={n.id} className="px-6 py-4 space-y-1">
+                  <div className="text-sm font-semibold text-foreground">{n.title}</div>
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{n.body}</p>
                 </div>
               ))}
             </CardContent>
@@ -128,69 +147,80 @@ export const TmsDashboardPage: React.FC = () => {
     );
   }
 
-  // ---------- PARENT PORTAL ----------
+  // =========================================================================
+  // 2. PARENT HOME — Attendance + Fees (App & WhatsApp) + Leave
+  // =========================================================================
   if (role === 'parent') {
     const myToday = state.attendance.find((a) => a.studentId === student.id && a.date === TMS_TODAY);
-    const myAlerts = state.alerts.filter((a) => a.studentId === student.id).slice(0, 4);
     const feeBal = Math.max(0, student.monthlyFee - student.feePaid);
-    const latestRes = state.results.find((r) => r.batchId === student.batchId && r.published);
+    const myAlerts = state.alerts.filter((a) => a.studentId === student.id);
+    const latestTest = state.results.find((r) => r.batchId === student.batchId && r.published);
 
     return (
-      <div className="space-y-6">
-        <PageHeader
-          eyebrow={`Parent Portal · ${student.parentName}`}
-          title={`Ward Overview: ${student.fullName}`}
-          description="Exact arrival time, absence notices, homework, marks, fees, and leave application."
-          actions={
-            <Button size="sm" onClick={() => navigate('/tms/notices')}>
-              Apply Leave
-            </Button>
-          }
-        />
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <StatCard
-            label="Today Attendance"
-            value={myToday ? myToday.status.charAt(0).toUpperCase() + myToday.status.slice(1) : 'Pending'}
-            hint={myToday?.arrivalTime ? `Reached at ${myToday.arrivalTime}` : 'No arrival logged'}
-            accent={myToday?.status === 'absent' ? 'danger' : 'success'}
-          />
-          <StatCard
-            label="Fees Aayi / Status"
-            value={student.feeStatus === 'paid' ? 'Paid' : formatINR(feeBal)}
-            hint={student.feeStatus === 'paid' ? `Receipt ${student.receiptNo || ''}` : `Due ${student.feeDueDate}`}
-            accent={student.feeStatus === 'paid' ? 'success' : 'danger'}
-            onClick={() => navigate('/tms/fees')}
-          />
-          <StatCard
-            label="Latest Test"
-            value={latestRes ? `${latestRes.marks[student.id] ?? 0}/${latestRes.maxMarks}` : '—'}
-            hint={latestRes?.testTitle || ''}
-            accent="navy"
-            onClick={() => navigate('/tms/academics')}
-          />
-          <StatCard
-            label="Leave Requests"
-            value={state.leaves.filter((l) => l.studentId === student.id).length}
-            hint="Parent-only access"
-            accent="gold"
-            onClick={() => navigate('/tms/notices')}
-          />
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl text-foreground">Hello, {student.parentName}</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Updates for {student.fullName} · Class {student.classLevel} (Roll #{student.rollNo})
+            </p>
+          </div>
+          <Button onClick={() => navigate('/tms/notices')}>Apply Leave</Button>
         </div>
 
+        {/* 3 Calm Summary Cards */}
+        <div className="grid sm:grid-cols-3 gap-5">
+          <Card className="p-6">
+            <div className="text-xs text-muted-foreground font-medium">Today&apos;s Attendance</div>
+            <div className="font-display text-2xl text-foreground mt-2 capitalize">
+              {myToday?.status || 'Pending'}
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              {myToday?.arrivalTime ? `Arrived at ${myToday.arrivalTime}` : 'No arrival logged'}
+            </div>
+          </Card>
+
+          <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/fees')}>
+            <div className="text-xs text-muted-foreground font-medium">Tuition Fees</div>
+            <div className="font-display text-2xl text-foreground mt-2 tabular-nums">
+              {student.feeStatus === 'paid' ? 'Paid' : `${formatINR(feeBal)} Due`}
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">
+              {student.feeStatus === 'paid' ? `Receipt ${student.receiptNo || ''}` : `Due by ${student.feeDueDate}`}
+            </div>
+          </Card>
+
+          <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/academics')}>
+            <div className="text-xs text-muted-foreground font-medium">Latest Test Result</div>
+            <div className="font-display text-2xl text-foreground mt-2 tabular-nums">
+              {latestTest ? `${latestTest.marks[student.id] ?? 0} / ${latestTest.maxMarks}` : '—'}
+            </div>
+            <div className="text-xs text-muted-foreground mt-1 truncate">{latestTest?.testTitle || 'No test yet'}</div>
+          </Card>
+        </div>
+
+        {/* Parent Alerts (In-App + WhatsApp) */}
         <Card>
-          <CardHeader><CardTitle>Alerts from B.S. Academy (Simulated WhatsApp / SMS)</CardTitle></CardHeader>
-          <CardContent className="divide-y divide-border text-xs">
+          <CardHeader className="px-6 py-4">
+            <CardTitle className="text-base font-display">Alerts &amp; Fee Messages (App + WhatsApp)</CardTitle>
+            <span className="text-xs text-muted-foreground">{myAlerts.length} messages</span>
+          </CardHeader>
+          <CardContent className="p-0 divide-y divide-border">
             {myAlerts.length === 0 ? (
-              <p className="text-muted-foreground py-4">No alerts yet.</p>
+              <div className="px-6 py-8 text-center text-sm text-muted-foreground">No alerts yet.</div>
             ) : (
               myAlerts.map((a) => (
-                <div key={a.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone={a.type === 'absence' ? 'danger' : a.type === 'fee' ? 'gold' : 'navy'}>{a.type}</Badge>
-                    <span className="text-muted-foreground text-[11px]">{a.sentAt} · {a.channel}</span>
+                <div key={a.id} className="px-6 py-4 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <Badge tone={a.type === 'absence' ? 'danger' : a.type === 'fee' ? 'gold' : 'navy'}>
+                        {a.type}
+                      </Badge>
+                      <span className="text-xs text-muted-foreground">App + WhatsApp (Demo)</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">{a.sentAt}</span>
                   </div>
-                  <p className="text-foreground leading-relaxed">{a.message}</p>
+                  <p className="text-sm text-foreground leading-relaxed">{a.message}</p>
                 </div>
               ))
             )}
@@ -200,236 +230,152 @@ export const TmsDashboardPage: React.FC = () => {
     );
   }
 
-  // ---------- ADMIN / TEACHER TUITION DASHBOARD ----------
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Tuition Management Mode · Classes 11 & 12 · B.S. Academy, Karnal"
-        title={role === 'admin' ? "Today's Tuition Overview" : 'Teacher Daily Board'}
-        description="Track who arrived and when, spot today's absentees right on the calendar, share details with parents, and check who paid fees at a glance."
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={() => navigate('/tms/fees')}>
-              <IndianRupee className="h-3.5 w-3.5" /> Fees Aayi Ledger
-            </Button>
-            <Button size="sm" onClick={() => navigate('/tms/attendance')}>
-              <CalendarCheck className="h-3.5 w-3.5" /> Mark Attendance
-            </Button>
-          </>
-        }
-      />
+  // =========================================================================
+  // 3. ADMIN / TEACHER HOME — CALM, AIRY, ZERO HOCHPOCH
+  //    (4 quiet stats · Today's Absentees · Pending Fees preview)
+  // =========================================================================
+  const dayAbsentees = useMemo(
+    () =>
+      state.attendance
+        .filter((a) => a.date === selectedDate && a.status === 'absent')
+        .map((a) => ({ entry: a, stu: state.students.find((s) => s.id === a.studentId)! }))
+        .filter((x) => Boolean(x.stu)),
+    [state.attendance, state.students, selectedDate]
+  );
 
-      {/* Core 4 KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <StatCard
-          label="Total Students (11–12)"
-          value={state.students.length}
-          hint="4 batches × 25 students"
-          accent="navy"
-          icon={<Users className="h-4 w-4" />}
-          onClick={() => navigate('/tms/students')}
-        />
-        <StatCard
-          label="Present Today"
-          value={`${todayPresentCount}/${state.students.length}`}
-          hint={`${dayAbsentees.length} absent on ${selectedDate.slice(5)}`}
-          accent="success"
-          icon={<Clock className="h-4 w-4" />}
-          onClick={() => navigate('/tms/attendance')}
-        />
-        <StatCard
-          label="Fees Aayi (Dec)"
-          value={formatINR(feesCollected)}
-          hint={`${state.students.filter((s) => s.feeStatus === 'paid').length} paid in full`}
-          accent="gold"
-          icon={<CheckCircle2 className="h-4 w-4" />}
-          onClick={() => navigate('/tms/fees')}
-        />
-        <StatCard
-          label="Fees Pending"
-          value={formatINR(feesPending)}
-          hint={`${unpaidStudents.length} students pending / overdue`}
-          accent="danger"
-          icon={<AlertTriangle className="h-4 w-4" />}
-          onClick={() => navigate('/tms/fees')}
-        />
+  const presentToday = state.attendance.filter(
+    (a) => a.date === TMS_TODAY && (a.status === 'present' || a.status === 'late')
+  ).length;
+  const feesCollected = state.students.reduce((a, s) => a + s.feePaid, 0);
+  const unpaid = state.students.filter((s) => s.feeStatus !== 'paid');
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl text-foreground">
+            {role === 'admin' ? 'Academy Overview' : 'Teacher Overview'}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Classes 11 &amp; 12 · {state.students.length} students · Saturday, 26 Dec
+          </p>
+        </div>
+        <Button onClick={() => navigate('/tms/attendance')}>Mark Attendance</Button>
       </div>
 
-      {/* TOP ABSENTEE CALENDAR + SHARE WITH PARENTS */}
-      <Card className="border-red-200 dark:border-red-900/60 overflow-hidden">
-        <div className="px-5 py-3.5 bg-red-50/70 dark:bg-red-950/25 border-b border-red-200/80 dark:border-red-900/50 flex flex-wrap items-center justify-between gap-3">
+      {/* 4 Clean Quiet Stat Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/students')}>
+          <div className="text-xs text-muted-foreground">Total Students</div>
+          <div className="font-display text-3xl text-foreground mt-2 tabular-nums">{state.students.length}</div>
+        </Card>
+        <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/attendance')}>
+          <div className="text-xs text-muted-foreground">Present Today</div>
+          <div className="font-display text-3xl text-verdigris mt-2 tabular-nums">{presentToday}</div>
+        </Card>
+        <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/attendance')}>
+          <div className="text-xs text-muted-foreground">Absent Today</div>
+          <div className="font-display text-3xl text-oxide mt-2 tabular-nums">{dayAbsentees.length}</div>
+        </Card>
+        <Card className="p-5 cursor-pointer card-tactile" onClick={() => navigate('/tms/fees')}>
+          <div className="text-xs text-muted-foreground">Fees Received</div>
+          <div className="font-display text-3xl text-foreground mt-2 tabular-nums">{formatINR(feesCollected)}</div>
+        </Card>
+      </div>
+
+      {/* Block 1: Today's Absentees (Clean Calm List) */}
+      <Card>
+        <CardHeader className="px-6 py-4 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-oxide shrink-0" />
-            <div>
-              <h3 className="text-sm font-bold text-foreground">
-                Absentee Calendar — {dayAbsentees.length} Absent Student{dayAbsentees.length === 1 ? '' : 's'} ({selectedDate})
-              </h3>
-              <p className="text-xs text-muted-foreground">Tap any date below to inspect absentees and share directly with parents</p>
-            </div>
+            <Calendar className="h-4 w-4 text-oxide" />
+            <CardTitle className="text-base font-display">Absentees ({dayAbsentees.length})</CardTitle>
           </div>
-          {dayAbsentees.length > 0 && (
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => shareAbsenteesWithParents(selectedDate, dayAbsentees.map((x) => x.stu.id))}
-            >
-              <Share2 className="h-3.5 w-3.5" /> Share All ({dayAbsentees.length}) with Parents
-            </Button>
-          )}
-        </div>
-
-        <CardContent className="space-y-4">
-          {/* Date Calendar Strip */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-            {TMS_CALENDAR_DAYS.map((d) => {
-              const absCount = state.attendance.filter((a) => a.date === d.date && a.status === 'absent').length;
-              const active = d.date === selectedDate;
-              return (
-                <button
-                  key={d.date}
-                  onClick={() => setSelectedDate(d.date)}
-                  className={cn(
-                    'p-2.5 rounded-md border text-center transition-colors',
-                    active
-                      ? 'bg-navy text-white border-navy dark:bg-gold dark:text-navy-950'
-                      : 'bg-surface border-border hover:bg-surface-muted'
-                  )}
-                >
-                  <div className={cn('text-[11px] font-medium', active ? 'text-white/80 dark:text-navy-950/70' : 'text-muted-foreground')}>
-                    {d.label}
-                  </div>
-                  <div className="font-display text-lg font-bold leading-tight">{d.day} Dec</div>
-                  <div className={cn(
-                    'mt-1 text-[10px] font-semibold rounded px-1.5 py-0.5 inline-block',
-                    active ? 'bg-white/20 text-white dark:bg-black/15 dark:text-navy-950' : absCount > 0 ? 'bg-red-50 text-oxide' : 'bg-emerald-50 text-verdigris'
-                  )}>
-                    {absCount} Absent
-                  </div>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2.5">
+            <Select className="h-8 w-32 text-xs" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)}>
+              {TMS_CALENDAR_DAYS.map((d) => (
+                <option key={d.date} value={d.date}>{d.label}, {d.day} Dec</option>
+              ))}
+            </Select>
+            {dayAbsentees.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => shareAbsenteesWithParents(selectedDate, dayAbsentees.map((x) => x.stu.id))}
+              >
+                <Send className="h-3.5 w-3.5" /> Notify All Parents
+              </Button>
+            )}
           </div>
-
-          {/* Absentee Pills */}
+        </CardHeader>
+        <CardContent className="p-0 divide-y divide-border">
           {dayAbsentees.length === 0 ? (
-            <div className="text-xs text-verdigris font-medium py-2">100% attendance on this date!</div>
+            <div className="px-6 py-8 text-center text-sm text-verdigris">Everyone is present on this date.</div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {dayAbsentees.map(({ entry, stu }) => {
-                const b = state.batches.find((x) => x.id === stu.batchId);
-                return (
-                  <div key={stu.id} className="p-3 rounded-md border border-border bg-surface flex items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0">
-                      <div className="font-semibold text-foreground truncate">{stu.fullName}</div>
-                      <div className="text-[11px] text-muted-foreground truncate">{b?.code} · #{stu.rollNo} · {stu.parentName}</div>
-                    </div>
-                    {entry.sharedWithParent ? (
-                      <Badge tone="success">Shared</Badge>
-                    ) : (
-                      <Button variant="outline" size="sm" onClick={() => shareAbsenteesWithParents(selectedDate, [stu.id])}>
-                        <Share2 className="h-3 w-3" /> Share
-                      </Button>
-                    )}
+            dayAbsentees.map(({ entry, stu }) => {
+              const b = state.batches.find((x) => x.id === stu.batchId);
+              return (
+                <div key={stu.id} className="px-6 py-3.5 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-foreground">{stu.fullName}</div>
+                    <div className="text-xs text-muted-foreground">{b?.code} · Parent: {stu.parentName}</div>
                   </div>
-                );
-              })}
-            </div>
+                  {entry.sharedWithParent ? (
+                    <Badge tone="success">Sent</Badge>
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={() => shareAbsenteesWithParents(selectedDate, [stu.id])}>
+                      Notify Parent
+                    </Button>
+                  )}
+                </div>
+              );
+            })
           )}
         </CardContent>
       </Card>
 
-      {/* QUICK SEPARATE FEES AAYI TABLE + PENDING LEAVES */}
-      <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-8 overflow-hidden">
-          <CardHeader>
-            <div>
-              <CardTitle>Quick Fees Aayi / Pending Column</CardTitle>
-              <p className="text-[11px] text-muted-foreground mt-0.5">No more chasing — see who paid vs pending at one glance</p>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/tms/fees')}>
-              Full Ledger <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </CardHeader>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="bg-surface-muted/70 border-b border-border text-left text-[11px] font-semibold uppercase text-muted-foreground">
-                  <th className="py-2.5 px-4">Student</th>
-                  <th className="py-2.5 px-4">Batch</th>
-                  <th className="py-2.5 px-4 text-right">Due Amount</th>
-                  <th className="py-2.5 px-4">Fees Aayi?</th>
-                  <th className="py-2.5 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {unpaidStudents.slice(0, 6).map((s) => {
-                  const b = state.batches.find((x) => x.id === s.batchId);
-                  const bal = Math.max(0, s.monthlyFee - s.feePaid);
-                  return (
-                    <tr key={s.id} className="hover:bg-surface-muted/40">
-                      <td className="py-2.5 px-4">
-                        <div className="font-semibold">{s.fullName}</div>
-                        <div className="text-[11px] text-muted-foreground">{s.parentPhone}</div>
-                      </td>
-                      <td className="py-2.5 px-4"><Badge tone="navy">{b?.code}</Badge></td>
-                      <td className="py-2.5 px-4 text-right font-semibold tabular-nums">{formatINR(bal)}</td>
-                      <td className="py-2.5 px-4">
-                        <Badge tone={s.feeStatus === 'overdue' ? 'danger' : s.feeStatus === 'partial' ? 'warning' : 'info'}>
-                          {s.feeStatus === 'overdue' ? 'Overdue' : s.feeStatus === 'partial' ? 'Partial' : 'Pending'}
-                        </Badge>
-                      </td>
-                      <td className="py-2.5 px-4 text-right">
-                        <Button size="sm" variant="outline" onClick={() => recordFeePayment(s.id, bal, 'Cash')}>
-                          Mark Paid
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle>Pending Leaves &amp; Quick Links</CardTitle>
-            <Badge tone={pendingLeaves > 0 ? 'warning' : 'success'}>{pendingLeaves}</Badge>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-xs">
-            <button
-              onClick={() => navigate('/tms/notices')}
-              className="w-full p-3 rounded-md border border-border hover:bg-surface-muted flex items-center justify-between text-left"
-            >
-              <div>
-                <div className="font-semibold">Parent Leave Applications</div>
-                <div className="text-muted-foreground">{pendingLeaves} pending review</div>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
-            </button>
-            <button
-              onClick={() => navigate('/tms/academics')}
-              className="w-full p-3 rounded-md border border-border hover:bg-surface-muted flex items-center justify-between text-left"
-            >
-              <div>
-                <div className="font-semibold">Homework, Marks &amp; Results</div>
-                <div className="text-muted-foreground">{state.homework.length} active HW · {state.results.length} tests</div>
-              </div>
-              <BookOpen className="h-4 w-4 text-muted-foreground" />
-            </button>
-            <button
-              onClick={() => navigate('/tms/academics')}
-              className="w-full p-3 rounded-md border border-border hover:bg-surface-muted flex items-center justify-between text-left"
-            >
-              <div>
-                <div className="font-semibold">Missed Class Video &amp; Notes</div>
-                <div className="text-muted-foreground">{state.media.length} resources uploaded</div>
-              </div>
-              <Video className="h-4 w-4 text-muted-foreground" />
-            </button>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Block 2: Pending Fees Summary (Strictly sends reminders to Parents!) */}
+      <Card>
+        <CardHeader className="px-6 py-4">
+          <CardTitle className="text-base font-display">Pending Fees (Notify Parents)</CardTitle>
+          <Button variant="ghost" size="sm" onClick={() => navigate('/tms/fees')}>
+            View all ({unpaid.length}) <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
+        </CardHeader>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
+                <th className="py-3 px-6">Student</th>
+                <th className="py-3 px-4">Batch</th>
+                <th className="py-3 px-4 text-right">Due</th>
+                <th className="py-3 px-6 text-right">Parent Alert</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {unpaid.slice(0, 5).map((s) => {
+                const b = state.batches.find((x) => x.id === s.batchId);
+                return (
+                  <tr key={s.id} className="hover:bg-surface-muted/35">
+                    <td className="py-3.5 px-6">
+                      <div className="font-medium text-foreground">{s.fullName}</div>
+                      <div className="text-xs text-muted-foreground">{s.parentName}</div>
+                    </td>
+                    <td className="py-3.5 px-4 text-muted-foreground">{b?.code}</td>
+                    <td className="py-3.5 px-4 text-right font-semibold tabular-nums">
+                      {formatINR(Math.max(0, s.monthlyFee - s.feePaid))}
+                    </td>
+                    <td className="py-3.5 px-6 text-right">
+                      <Button variant="outline" size="sm" onClick={() => sendFeeReminder(s.id)}>
+                        App + WhatsApp
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 };

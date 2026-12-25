@@ -15,7 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTms } from '@/store/TmsContext';
-import { TMS_CALENDAR_DAYS, TMS_TODAY, TmsAttendanceStatus, TmsRole } from '@/data/tmsSeed';
+import { TMS_CALENDAR_DAYS, TMS_TODAY, TMS_TODAY_CLASSES, TmsAttendanceStatus, TmsRole } from '@/data/tmsSeed';
 import { cn, computeGrade, formatINR } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -237,43 +237,74 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
 
             {(role === 'student' || role === 'parent') && (
               <>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-white border border-slate-200 rounded-lg p-3">
-                    <div className="text-[10px] text-slate-500">Arrival Time</div>
-                    <div className="text-sm font-bold text-[#2B6E57] mt-0.5">{myToday?.arrivalTime || 'Absent / Pending'}</div>
-                    <div className="text-[10px] text-slate-500 capitalize">Status: {myToday?.status || '—'}</div>
-                  </div>
-                  <div className="bg-white border border-slate-200 rounded-lg p-3">
-                    <div className="text-[10px] text-slate-500">Fees Aayi?</div>
-                    <div className={cn('text-sm font-bold mt-0.5', student.feeStatus === 'paid' ? 'text-[#2B6E57]' : 'text-[#A93A35]')}>
-                      {student.feeStatus === 'paid' ? '✓ Paid' : formatINR(student.monthlyFee - student.feePaid)}
+                {role === 'student' ? (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <div className="text-[11px] text-slate-500">Today&apos;s Status</div>
+                        <div className="text-sm font-bold text-[#2B6E57] mt-0.5 capitalize">{myToday?.status || 'Pending'}</div>
+                        <div className="text-[10px] text-slate-500">{myToday?.arrivalTime || 'Marked by faculty'}</div>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <div className="text-[11px] text-slate-500">Homework</div>
+                        <div className="text-sm font-bold text-[#1E2640] mt-0.5">
+                          {state.homework.filter((h) => h.batchId === student.batchId).length} Assigned
+                        </div>
+                        <div className="text-[10px] text-slate-500">Check Study tab</div>
+                      </div>
                     </div>
-                    <div className="text-[10px] text-slate-500 capitalize">{student.feeStatus}</div>
-                  </div>
-                </div>
 
-                {role === 'student' && (
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 flex items-center gap-2">
-                    <Lock className="h-3.5 w-3.5 shrink-0" />
-                    <span>Leave sirf Parent login se hi apply hoti hai.</span>
-                  </div>
+                    <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                      <div className="text-xs font-bold text-[#1E2640]">Today&apos;s Classes</div>
+                      {TMS_TODAY_CLASSES.filter((c) => c.batchId === student.batchId).map((cls) => (
+                        <div key={cls.id} className="flex items-start justify-between gap-2 border-t border-slate-100 pt-2 text-[11px]">
+                          <div>
+                            <div className="font-semibold text-[#1E2640]">{cls.subject}</div>
+                            <div className="text-[10px] text-slate-500">{cls.teacher} · {cls.room}</div>
+                          </div>
+                          <span className="text-[10px] font-semibold text-[#975E24] shrink-0">{cls.time.split('–')[0].trim()}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                      <div className="text-xs font-bold text-[#1E2640]">Notifications</div>
+                      {state.notices.slice(0, 2).map((n) => (
+                        <div key={n.id} className="text-[11px] border-t border-slate-100 pt-1.5">
+                          <div className="font-semibold">{n.title}</div>
+                          <div className="text-slate-500 line-clamp-2">{n.body}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <div className="text-[11px] text-slate-500">Arrival Time</div>
+                        <div className="text-sm font-bold text-[#2B6E57] mt-0.5">{myToday?.arrivalTime || 'Absent'}</div>
+                        <div className="text-[10px] text-slate-500 capitalize">Status: {myToday?.status || '—'}</div>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg p-3">
+                        <div className="text-[11px] text-slate-500">Tuition Fees</div>
+                        <div className={cn('text-sm font-bold mt-0.5', student.feeStatus === 'paid' ? 'text-[#2B6E57]' : 'text-[#A93A35]')}>
+                          {student.feeStatus === 'paid' ? 'Paid' : formatINR(student.monthlyFee - student.feePaid)}
+                        </div>
+                        <div className="text-[10px] text-slate-500 capitalize">{student.feeStatus}</div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                      <div className="text-xs font-bold text-[#1E2640]">Alerts (App + WhatsApp)</div>
+                      {state.alerts.filter((a) => a.studentId === student.id).slice(0, 3).map((a) => (
+                        <div key={a.id} className="text-[11px] bg-[#FCF5EC] border border-[#EED0A8] rounded p-2">
+                          <div className="font-semibold text-[#975E24] capitalize">{a.type} · App + WhatsApp</div>
+                          <div className="text-slate-700 mt-0.5">{a.message}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
                 )}
-
-                <div className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
-                  <div className="text-xs font-bold">Recent Updates</div>
-                  {state.notices.slice(0, 2).map((n) => (
-                    <div key={n.id} className="text-[11px] border-t border-slate-100 pt-1.5">
-                      <div className="font-semibold">{n.title}</div>
-                      <div className="text-slate-500 line-clamp-2">{n.body}</div>
-                    </div>
-                  ))}
-                  {role === 'parent' && state.alerts.filter((a) => a.studentId === student.id).slice(0, 2).map((a) => (
-                    <div key={a.id} className="text-[11px] bg-red-50/60 border border-red-100 rounded p-2">
-                      <div className="font-semibold text-[#A93A35] capitalize">{a.type} Alert · {a.channel}</div>
-                      <div className="text-slate-700 mt-0.5">{a.message}</div>
-                    </div>
-                  ))}
-                </div>
               </>
             )}
           </>

@@ -142,6 +142,28 @@ export interface TmsState {
 
 export const TMS_TODAY = '2026-12-26';
 
+export interface TmsClassSlot {
+  id: string;
+  batchId: string;
+  time: string;
+  subject: string;
+  teacher: string;
+  room: string;
+  topic: string;
+}
+
+export const TMS_TODAY_CLASSES: TmsClassSlot[] = [
+  { id: 'tc-1', batchId: 'batch-12-com', time: '08:30 AM – 09:30 AM', subject: 'Accountancy', teacher: 'Ashish Rathi', room: 'Room 1', topic: 'Dissolution of Partnership Firm' },
+  { id: 'tc-2', batchId: 'batch-12-com', time: '09:40 AM – 10:40 AM', subject: 'Business Studies', teacher: 'Neha Malhotra', room: 'Room 1', topic: 'Planning & Organising' },
+  { id: 'tc-3', batchId: 'batch-12-com', time: '10:50 AM – 11:45 AM', subject: 'Economics', teacher: 'Sandeep Hooda', room: 'Room 1', topic: 'National Income Numericals' },
+  { id: 'tc-4', batchId: 'batch-12-sci', time: '08:30 AM – 09:45 AM', subject: 'Physics', teacher: 'Vishal', room: 'Room 2', topic: 'Electrostatics & Gauss Law' },
+  { id: 'tc-5', batchId: 'batch-12-sci', time: '10:00 AM – 11:15 AM', subject: 'Chemistry', teacher: 'Rajeev Khatri', room: 'Room 2', topic: 'Chemical Kinetics' },
+  { id: 'tc-6', batchId: 'batch-11-com', time: '03:00 PM – 04:10 PM', subject: 'Accountancy', teacher: 'Neha Malhotra', room: 'Room 1', topic: 'Trial Balance & Suspense' },
+  { id: 'tc-7', batchId: 'batch-11-com', time: '04:20 PM – 05:30 PM', subject: 'Economics', teacher: 'Sandeep Hooda', room: 'Room 1', topic: 'Consumer Equilibrium' },
+  { id: 'tc-8', batchId: 'batch-11-sci', time: '03:30 PM – 04:45 PM', subject: 'Mathematics', teacher: 'Gourav Sharma', room: 'Room 2', topic: 'Trigonometric Limits' },
+  { id: 'tc-9', batchId: 'batch-11-sci', time: '05:00 PM – 06:15 PM', subject: 'Physics', teacher: 'Vishal', room: 'Room 2', topic: 'Laws of Motion' },
+];
+
 export const TMS_CALENDAR_DAYS = [
   { date: '2026-12-21', label: 'Mon', day: '21' },
   { date: '2026-12-22', label: 'Tue', day: '22' },

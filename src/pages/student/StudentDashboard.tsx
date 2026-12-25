@@ -36,10 +36,6 @@ export const StudentDashboard: React.FC = () => {
   const mySubmissions = state.submissions.filter((s) => s.studentId === student.id);
   const pendingDue = mySubmissions.filter((s) => s.status === 'pending').length;
 
-  const myFeeDue = state.feeInvoices
-    .filter((i) => i.studentId === student.id)
-    .reduce((a, i) => a + getInvoiceBalance(i), 0);
-
   const myPublishedMarks = state.examMarks
     .filter((m) => m.studentId === student.id)
     .map((m) => {
@@ -130,11 +126,11 @@ export const StudentDashboard: React.FC = () => {
           onClick={() => navigate('/student/exams')}
         />
         <StatCard
-          label="Fee Balance Due"
-          value={formatINR(myFeeDue)}
-          hint={myFeeDue === 0 ? 'All clear' : 'View installments'}
-          accent={myFeeDue > 0 ? 'burgundy' : 'success'}
-          onClick={() => navigate('/student/fees')}
+          label="Notifications"
+          value={state.announcements.length}
+          hint="Class & academy notices"
+          accent="burgundy"
+          onClick={() => navigate('/student/announcements')}
         />
       </div>
 
@@ -211,23 +207,17 @@ export const StudentDashboard: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Fee Status & Learning Progress */}
+        {/* Notifications & Learning Progress (Fees strictly routed to Parent Portal) */}
         <Card className="lg:col-span-6">
           <CardHeader>
-            <div className="flex items-center gap-2"><CreditCard className="h-4 w-4 text-gold-600" /><CardTitle>Fee Status</CardTitle></div>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/student/fees')}>Receipts</Button>
+            <CardTitle>Recent Notifications</CardTitle>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/student/announcements')}>All</Button>
           </CardHeader>
           <CardContent className="space-y-2.5 text-xs">
-            {state.feeInvoices.filter((i) => i.studentId === student.id).slice(0, 3).map((inv) => (
-              <div key={inv.id} className="flex items-center justify-between p-2.5 rounded-md border border-border">
-                <div>
-                  <div className="font-medium">{inv.title}</div>
-                  <div className="text-[11px] text-muted-foreground">Due {formatDateShort(inv.dueDate)}</div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold tabular-nums">{formatINR(getInvoiceBalance(inv))}</span>
-                  <FeeBadge status={inv.status} />
-                </div>
+            {state.announcements.slice(0, 3).map((ann) => (
+              <div key={ann.id} className="p-3 rounded-md border border-border">
+                <div className="font-medium text-sm">{ann.title}</div>
+                <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{ann.body}</div>
               </div>
             ))}
           </CardContent>

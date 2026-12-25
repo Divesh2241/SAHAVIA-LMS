@@ -1666,7 +1666,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!sess) return [];
     if (sess.role === 'admin') return state.notifications.slice(0, 60);
     return state.notifications
-      .filter((n) => n.recipientRole === sess.role && (n.recipientId === sess.userId || n.recipientId === 'all'))
+      .filter((n) => {
+        if (sess.role === 'student' && n.category === 'fees') return false;
+        return n.recipientRole === sess.role && (n.recipientId === sess.userId || n.recipientId === 'all');
+      })
       .slice(0, 50);
   }, [state.notifications, state.session]);
 
