@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 28% 94%;       /* Warm ledger parchment #F4F1EA */
+    --foreground: 224 32% 14%;      /* Carbon ink */
+    --surface: 40 100% 99%;         /* Off-ivory plane #FFFDF9 */
+    --surface-muted: 40 24% 91%;    /* Warm linen #EAE5D9 */
+    --border: 37 21% 83%;           /* Crisp architectural rule #DCD5C7 */
+    --input: 37 20% 80%;
+    --ring: 225 64% 15%;            /* Deep indigo ink */
+    --primary: 225 64% 15%;         /* #0E1A3F */
+    --primary-foreground: 40 60% 98%;
+    --secondary: 333 67% 30%;       /* Crimson lac #7E1946 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 40 20% 90%;
+    --muted-foreground: 222 14% 40%;
+    --accent: 39 83% 43%;           /* Brass ochre #C98A12 */
+    --accent-foreground: 225 64% 12%;
+    --destructive: 1 59% 41%;       /* Oxide red #A62C2B */
+    --destructive-foreground: 0 0% 100%;
+    --success: 155 57% 27%;         /* Sage verdigris #1D6B4B */
+    --success-foreground: 0 0% 100%;
+    --radius: 0.4375rem;            /* Tight editorial 7px */
+  }
+
+  .dark {
+    --background: 222 39% 7%;       /* Obsidian instrument canvas #0B0F19 */
+    --foreground: 40 24% 92%;
+    --surface: 222 35% 11%;         /* #121826 */
+    --surface-muted: 222 28% 15%;
+    --border: 222 24% 20%;
+    --input: 222 22% 24%;
+    --ring: 39 76% 53%;
+    --primary: 39 76% 53%;          /* Warm brass #E0A42E */
+    --primary-foreground: 222 45% 9%;
+    --secondary: 333 56% 58%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 222 26% 16%;
+    --muted-foreground: 220 14% 64%;
+    --accent: 39 76% 53%;
+    --accent-foreground: 222 45% 9%;
+    --destructive: 2 64% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 155 46% 42%;
+    --success-foreground: 0 0% 100%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv02', 'cv03';
+  }
+
+  body {
+    background-image: radial-gradient(rgba(14, 26, 63, 0.042) 0.75px, transparent 0.75px);
+    background-size: 18px 18px;
+  }
+  .dark body {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.03) 0.75px, transparent 0.75px);
+    background-size: 18px 18px;
+  }
+
+  .font-display {
+    font-family: 'Fraunces', Georgia, Cambria, serif;
+    font-variation-settings: 'opsz' 36, 'SOFT' 20;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Blueprint drafting grid for architectural hero surfaces */
+.sahavia-blueprint {
+  background-color: #0b1433;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Editorial brass hairline rule */
+.gold-rule {
+  height: 2px;
+  width: 44px;
+  background-color: #c98a12;
+  border-radius: 1px;
+}
+
+/* Crisp rubber-stamp seal styling for Demo Preview markers */
+.stamp-demo {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.09em;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(166, 44, 43, 0.45);
+  background: rgba(166, 44, 43, 0.07);
+  color: #a62c2b;
+}
+.dark .stamp-demo {
+  border-color: rgba(240, 120, 118, 0.45);
+  background: rgba(166, 44, 43, 0.2);
+  color: #f4a4a3;
+}
+
+/* Tabular precision numerals */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Active sidebar brass indicator */
+.rail-link-active {
+  position: relative;
+}
+.rail-link-active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: #c98a12;
+}
+
+/* Subtle tactile card hover */
+.card-tactile {
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-tactile:hover {
+  border-color: rgba(14, 26, 63, 0.24);
+}
+.dark .card-tactile:hover {
+  border-color: rgba(224, 164, 46, 0.38);
+}
+
+/* Motion primitives — restrained, mechanical easing (zero rubbery bounce) */
+@keyframes ledger-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-up {
+  animation: ledger-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger-1 { animation-delay: 40ms; }
+.stagger-2 { animation-delay: 85ms; }
+.stagger-3 { animation-delay: 130ms; }
+.stagger-4 { animation-delay: 175ms; }
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70%, 100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+.pulse-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes qr-sweep {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12%, 88% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(182px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+.qr-laser {
+  animation: qr-sweep 3.2s ease-in-out infinite;
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: 251.2;
+  }
+}
+.ring-progress {
+  animation: ring-draw 780ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Custom hairline scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 26, 63, 0.16);
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 26, 63, 0.32);
+}
+
+/* Clean print stylesheets for Report Cards, Receipts, ID Cards */
+@media print {
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-surface {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+    background: #fff !important;
+  }
+}
