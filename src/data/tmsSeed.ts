@@ -1,6 +1,28 @@
 export type TmsRole = 'admin' | 'teacher' | 'student' | 'parent';
 export type TmsAttendanceStatus = 'present' | 'absent' | 'late' | 'leave';
 export type TmsFeeStatus = 'paid' | 'partial' | 'pending' | 'overdue';
+export type TmsSlotKind = 'regular' | 'extra' | 'rescheduled' | 'cancelled';
+
+export interface TmsTimetableSlot {
+  id: string;
+  batchId: string;
+  targetScope: 'batch' | 'individual';
+  targetStudentIds?: string[];
+  /** YYYY-MM-DD — set for extra classes or date-specific changes */
+  date?: string;
+  /** 0=Sun..6=Sat — set for recurring weekly classes */
+  dayOfWeek?: number;
+  startTime: string;
+  endTime: string;
+  subject: string;
+  teacher: string;
+  room: string;
+  topic: string;
+  kind: TmsSlotKind;
+  originalTime?: string;
+  note?: string;
+  createdBy: string;
+}
 
 export interface TmsBatch {
   id: string;
@@ -97,7 +119,7 @@ export interface TmsNotice {
   body: string;
   authorName: string;
   authorRole: 'admin' | 'teacher';
-  audience: 'all' | 'batch-12-com' | 'batch-12-sci' | 'batch-11-com' | 'batch-11-sci';
+  audience: 'all' | 'parents' | 'batch-12-com' | 'batch-12-sci' | 'batch-11-com' | 'batch-11-sci';
   createdAt: string;
 }
 
@@ -118,7 +140,7 @@ export interface TmsAlertLog {
   studentId?: string;
   parentName: string;
   parentPhone: string;
-  type: 'absence' | 'fee' | 'notice' | 'result' | 'leave';
+  type: 'absence' | 'fee' | 'notice' | 'result' | 'leave' | 'schedule';
   message: string;
   sentAt: string;
   channel: 'WhatsApp (Demo)' | 'SMS (Demo)' | 'In-App';
@@ -138,9 +160,75 @@ export interface TmsState {
   notices: TmsNotice[];
   leaves: TmsLeaveRequest[];
   alerts: TmsAlertLog[];
+  timetable: TmsTimetableSlot[];
 }
 
 export const TMS_TODAY = '2026-12-26';
+
+export const TMS_UPCOMING_DAYS = [
+  { date: '2026-12-26', dayShort: 'Sat', dayNum: '26', month: 'Dec', dow: 6, isToday: true },
+  { date: '2026-12-28', dayShort: 'Mon', dayNum: '28', month: 'Dec', dow: 1, isToday: false },
+  { date: '2026-12-29', dayShort: 'Tue', dayNum: '29', month: 'Dec', dow: 2, isToday: false },
+  { date: '2026-12-30', dayShort: 'Wed', dayNum: '30', month: 'Dec', dow: 3, isToday: false },
+  { date: '2026-12-31', dayShort: 'Thu', dayNum: '31', month: 'Dec', dow: 4, isToday: false },
+];
+
+export function getDayOfWeekFromIso(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1).getDay();
+}
+
+export function getSlotsForStudentOnDate(
+  timetable: TmsTimetableSlot[],
+  studentId: string,
+  batchId: string,
+  isoDate: string
+): TmsTimetableSlot[] {
+  const dow = getDayOfWeekFromIso(isoDate);
+  const specific = timetable.filter((sl) => {
+    if (sl.date !== isoDate) return false;
+    if (sl.targetScope === 'individual') return Boolean(sl.targetStudentIds?.includes(studentId));
+    return sl.batchId === batchId;
+  });
+  const recurring = timetable.filter(
+    (sl) =>
+      !sl.date &&
+      sl.targetScope === 'batch' &&
+      sl.batchId === batchId &&
+      sl.dayOfWeek === dow
+  );
+  // Hide recurring slot if a date-specific rescheduled/cancelled override exists for same subject
+  const overriddenSubjects = new Set(
+    specific.filter((s) => s.kind === 'rescheduled' || s.kind === 'cancelled').map((s) => s.subject)
+  );
+  const merged = [...recurring.filter((r) => !overriddenSubjects.has(r.subject)), ...specific];
+  return merged.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+}
+
+export function timeToMinutes(t: string): number {
+  const m = t.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!m) return 0;
+  let h = Number(m[1]) % 12;
+  if (m[3].toUpperCase() === 'PM') h += 12;
+  return h * 60 + Number(m[2]);
+}
+
+export function isFeeNotice(n: TmsNotice): boolean {
+  return n.audience === 'parents' || /\bfee(s)?\b|\btuition fee\b|\binstallment\b/i.test(n.title);
+}
+
+export function getVisibleNoticesForRole(notices: TmsNotice[], role: TmsRole, batchId?: string): TmsNotice[] {
+  return notices.filter((n) => {
+    if (role === 'student') {
+      if (isFeeNotice(n)) return false;
+      return n.audience === 'all' || (batchId ? n.audience === batchId : true);
+    }
+    if (role === 'parent') {
+      return n.audience === 'all' || n.audience === 'parents' || (batchId ? n.audience === batchId : true);
+    }
+    return true;
+  });
+}
 
 export interface TmsClassSlot {
   id: string;
@@ -472,7 +560,7 @@ export function createTmsSeedState(): TmsState {
       body: 'Kindly clear pending December tuition fees by 30 Dec 2026 at the desk or via online UPI receipt. Thank you for your cooperation.',
       authorName: 'B.S. Academy Admin',
       authorRole: 'admin',
-      audience: 'all',
+      audience: 'parents',
       createdAt: '2026-12-24 11:00 AM',
     },
     {
@@ -516,8 +604,97 @@ export function createTmsSeedState(): TmsState {
     },
   ];
 
+  const timetable: TmsTimetableSlot[] = [];
+  const weeklyTemplates: { batchId: string; days: number[]; startTime: string; endTime: string; subject: string; teacher: string; room: string; topic: string }[] = [
+    // Class 12 Commerce (Mon-Sat)
+    { batchId: 'batch-12-com', days: [1, 2, 3, 4, 5, 6], startTime: '08:30 AM', endTime: '09:30 AM', subject: 'Accountancy', teacher: 'Ashish Rathi', room: 'Room 1', topic: 'Dissolution of Partnership Firm' },
+    { batchId: 'batch-12-com', days: [1, 3, 5, 6], startTime: '09:40 AM', endTime: '10:40 AM', subject: 'Business Studies', teacher: 'Neha Malhotra', room: 'Room 1', topic: 'Planning & Organising' },
+    { batchId: 'batch-12-com', days: [2, 4, 6], startTime: '10:50 AM', endTime: '11:45 AM', subject: 'Economics', teacher: 'Sandeep Hooda', room: 'Room 1', topic: 'National Income Numericals' },
+    // Class 12 Science (Mon-Sat)
+    { batchId: 'batch-12-sci', days: [1, 2, 3, 4, 5, 6], startTime: '08:30 AM', endTime: '09:45 AM', subject: 'Physics', teacher: 'Vishal', room: 'Room 2', topic: 'Electrostatics & Gauss Law' },
+    { batchId: 'batch-12-sci', days: [1, 3, 4, 6], startTime: '10:00 AM', endTime: '11:15 AM', subject: 'Chemistry', teacher: 'Rajeev Khatri', room: 'Room 2', topic: 'Chemical Kinetics' },
+    { batchId: 'batch-12-sci', days: [2, 5], startTime: '10:00 AM', endTime: '11:15 AM', subject: 'Mathematics', teacher: 'Gourav Sharma', room: 'Room 2', topic: 'Integration by Parts' },
+    // Class 11 Commerce (Mon-Sat)
+    { batchId: 'batch-11-com', days: [1, 2, 3, 4, 5, 6], startTime: '03:00 PM', endTime: '04:10 PM', subject: 'Accountancy', teacher: 'Neha Malhotra', room: 'Room 1', topic: 'Trial Balance & Suspense' },
+    { batchId: 'batch-11-com', days: [1, 3, 5, 6], startTime: '04:20 PM', endTime: '05:30 PM', subject: 'Economics', teacher: 'Sandeep Hooda', room: 'Room 1', topic: 'Consumer Equilibrium' },
+    // Class 11 Science (Mon-Sat)
+    { batchId: 'batch-11-sci', days: [1, 2, 3, 4, 5, 6], startTime: '03:30 PM', endTime: '04:45 PM', subject: 'Mathematics', teacher: 'Gourav Sharma', room: 'Room 2', topic: 'Trigonometric Limits' },
+    { batchId: 'batch-11-sci', days: [1, 3, 4, 6], startTime: '05:00 PM', endTime: '06:15 PM', subject: 'Physics', teacher: 'Vishal', room: 'Room 2', topic: 'Laws of Motion' },
+  ];
+
+  let slotSeq = 1;
+  weeklyTemplates.forEach((tpl) => {
+    tpl.days.forEach((dow) => {
+      timetable.push({
+        id: `tms-tt-${slotSeq++}`,
+        batchId: tpl.batchId,
+        targetScope: 'batch',
+        dayOfWeek: dow,
+        startTime: tpl.startTime,
+        endTime: tpl.endTime,
+        subject: tpl.subject,
+        teacher: tpl.teacher,
+        room: tpl.room,
+        topic: tpl.topic,
+        kind: 'regular',
+        createdBy: 'Admin',
+      });
+    });
+  });
+
+  // Seed 3 realistic Extra / Rescheduled sessions so Student & Parent immediately see the live UX
+  timetable.push(
+    {
+      id: 'tms-ex-1',
+      batchId: 'batch-12-com',
+      targetScope: 'batch',
+      date: '2026-12-26',
+      startTime: '05:00 PM',
+      endTime: '06:00 PM',
+      subject: 'Accountancy (Doubt Lab)',
+      teacher: 'Ashish Rathi',
+      room: 'Room 1',
+      topic: 'Pre-Board Numerical Revision',
+      kind: 'extra',
+      note: 'Extra session scheduled by Director for entire 12-COM batch.',
+      createdBy: 'Director',
+    },
+    {
+      id: 'tms-ex-2',
+      batchId: 'batch-12-com',
+      targetScope: 'batch',
+      date: '2026-12-26',
+      startTime: '10:00 AM',
+      endTime: '11:00 AM',
+      subject: 'Business Studies',
+      teacher: 'Neha Malhotra',
+      room: 'Room 3',
+      topic: 'Planning & Organising (Case Studies)',
+      kind: 'rescheduled',
+      originalTime: '09:40 AM – 10:40 AM',
+      note: 'Moved by 20 mins and shifted to Room 3.',
+      createdBy: 'Director',
+    },
+    {
+      id: 'tms-ex-3',
+      batchId: 'batch-12-com',
+      targetScope: 'individual',
+      targetStudentIds: ['tms-stu-18'],
+      date: '2026-12-28',
+      startTime: '01:30 PM',
+      endTime: '02:15 PM',
+      subject: 'Economics (1-on-1 Mentoring)',
+      teacher: 'Sandeep Hooda',
+      room: 'Room 3',
+      topic: 'National Income Practice Clinic',
+      kind: 'extra',
+      note: 'Individual extra class assigned by Admin.',
+      createdBy: 'Director',
+    }
+  );
+
   return {
-    version: 1,
+    version: 2,
     activeRole: 'admin',
     activeStudentId: 'tms-stu-18',
     batches,
@@ -530,5 +707,6 @@ export function createTmsSeedState(): TmsState {
     notices,
     leaves,
     alerts,
+    timetable,
   };
 }

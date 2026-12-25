@@ -5,6 +5,7 @@ import {
   Bell,
   BookOpen,
   CalendarCheck,
+  CalendarDays,
   Home,
   IndianRupee,
   LogOut,
@@ -24,6 +25,7 @@ import { cn, getInitials } from '@/lib/utils';
 const TMS_NAV: Record<TmsRole, { label: string; to: string; icon: React.FC<{ className?: string }>; end?: boolean }[]> = {
   admin: [
     { label: 'Overview', to: '/tms', icon: Home, end: true },
+    { label: 'Timetable & Extra', to: '/tms/timetable', icon: CalendarDays },
     { label: 'Attendance', to: '/tms/attendance', icon: CalendarCheck },
     { label: 'Fees', to: '/tms/fees', icon: IndianRupee },
     { label: 'Students', to: '/tms/students', icon: Users },
@@ -32,6 +34,7 @@ const TMS_NAV: Record<TmsRole, { label: string; to: string; icon: React.FC<{ cla
   ],
   teacher: [
     { label: 'Overview', to: '/tms', icon: Home, end: true },
+    { label: 'Timetable & Extra', to: '/tms/timetable', icon: CalendarDays },
     { label: 'Attendance', to: '/tms/attendance', icon: CalendarCheck },
     { label: 'Fees', to: '/tms/fees', icon: IndianRupee },
     { label: 'Study & Videos', to: '/tms/academics', icon: Video },
@@ -39,11 +42,14 @@ const TMS_NAV: Record<TmsRole, { label: string; to: string; icon: React.FC<{ cla
   ],
   student: [
     { label: 'Home', to: '/tms', icon: Home, end: true },
+    { label: 'Timetable', to: '/tms/timetable', icon: CalendarDays },
     { label: 'Homework & Marks', to: '/tms/academics', icon: BookOpen },
     { label: 'Notifications', to: '/tms/notices', icon: Bell },
   ],
   parent: [
     { label: 'Home', to: '/tms', icon: Home, end: true },
+    { label: 'Timetable', to: '/tms/timetable', icon: CalendarDays },
+    { label: 'Attendance', to: '/tms/attendance', icon: CalendarCheck },
     { label: 'Fees & Receipts', to: '/tms/fees', icon: IndianRupee },
     { label: 'Homework & Marks', to: '/tms/academics', icon: BookOpen },
     { label: 'Leave & Notices', to: '/tms/notices', icon: Bell },
@@ -147,8 +153,8 @@ export const TmsShell: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground w-full max-w-full overflow-x-hidden">
-      <aside className="hidden lg:block w-[248px] shrink-0 sticky top-0 h-screen no-print">{sidebar(false)}</aside>
+    <div className="min-h-screen bg-background text-foreground w-full max-w-full overflow-x-clip">
+      <aside className="hidden lg:block fixed inset-y-0 left-0 z-40 w-[248px] no-print">{sidebar(false)}</aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex bg-black/60 no-print" onClick={() => setMobileOpen(false)}>
@@ -158,7 +164,7 @@ export const TmsShell: React.FC = () => {
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="min-h-screen lg:pl-[248px] min-w-0 flex flex-col">
         {/* Clean Architectural Topbar */}
         <header className="h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-5 sm:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">

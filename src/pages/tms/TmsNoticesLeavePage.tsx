@@ -3,7 +3,7 @@ import { Bell, CheckCircle2, Lock, Plus, XCircle } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label, Modal, Select, Textarea } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
-import { TMS_TODAY } from '@/data/tmsSeed';
+import { getVisibleNoticesForRole, TMS_TODAY, TmsNotice } from '@/data/tmsSeed';
 
 export const TmsNoticesLeavePage: React.FC = () => {
   const { state, addNotice, submitParentLeave, reviewLeave } = useTms();
@@ -13,12 +13,13 @@ export const TmsNoticesLeavePage: React.FC = () => {
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [nTitle, setNTitle] = useState('');
   const [nBody, setNBody] = useState('');
-  const [nAud, setNAud] = useState<'all' | 'batch-12-com' | 'batch-12-sci' | 'batch-11-com' | 'batch-11-sci'>('all');
+  const [nAud, setNAud] = useState<TmsNotice['audience']>('all');
 
   const [lFrom, setLFrom] = useState(TMS_TODAY);
   const [lTo, setLTo] = useState(TMS_TODAY);
   const [lReason, setLReason] = useState('');
 
+  const visibleNotices = getVisibleNoticesForRole(state.notices, role, student.batchId);
   const visibleLeaves = role === 'admin' || role === 'teacher'
     ? state.leaves
     : state.leaves.filter((l) => l.studentId === student.id);
@@ -43,7 +44,7 @@ export const TmsNoticesLeavePage: React.FC = () => {
           <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground flex items-center gap-2">
             <Bell className="h-3.5 w-3.5 text-copper" /> Academy Notices
           </h3>
-          {state.notices.map((n) => (
+          {visibleNotices.map((n) => (
             <Card key={n.id} className="p-5 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <span className="font-display font-semibold text-[15px] text-foreground">{n.title}</span>
@@ -146,8 +147,9 @@ export const TmsNoticesLeavePage: React.FC = () => {
           <div><Label>Title *</Label><Input value={nTitle} onChange={(e) => setNTitle(e.target.value)} /></div>
           <div>
             <Label>Audience</Label>
-            <Select value={nAud} onChange={(e) => setNAud(e.target.value as typeof nAud)}>
-              <option value="all">All Batches (11–12)</option>
+            <Select value={nAud} onChange={(e) => setNAud(e.target.value as TmsNotice['audience'])}>
+              <option value="all">All Batches (Students &amp; Parents)</option>
+              <option value="parents">Parents Only (Fees / Billing)</option>
               {state.batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </Select>
           </div>

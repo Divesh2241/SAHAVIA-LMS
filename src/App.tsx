@@ -14,6 +14,7 @@ import { TmsFeesPage } from '@/pages/tms/TmsFeesPage';
 import { TmsStudentsPage } from '@/pages/tms/TmsStudentsPage';
 import { TmsAcademicsPage } from '@/pages/tms/TmsAcademicsPage';
 import { TmsNoticesLeavePage } from '@/pages/tms/TmsNoticesLeavePage';
+import { TmsTimetablePage } from '@/pages/tms/TmsTimetablePage';
 
 // Admin pages
 import { AdminDashboard } from '@/pages/admin/AdminDashboard';
@@ -85,6 +86,7 @@ export const App: React.FC = () => {
       {/* TMS — TUITION MANAGEMENT SYSTEM (B.S. Academy Recommended: 100 Students, Classes 11–12) */}
       <Route path="/tms" element={<TmsShell />}>
         <Route index element={<TmsDashboardPage />} />
+        <Route path="timetable" element={<TmsTimetablePage />} />
         <Route path="attendance" element={<TmsAttendancePage />} />
         <Route path="fees" element={<TmsFeesPage />} />
         <Route path="students" element={<TmsStudentsPage />} />

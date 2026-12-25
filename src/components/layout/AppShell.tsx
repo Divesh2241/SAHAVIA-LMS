@@ -314,11 +314,11 @@ export const AppShell: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground w-full max-w-full overflow-x-hidden">
-      {/* Desktop Sidebar */}
+    <div className="min-h-screen bg-background text-foreground w-full max-w-full overflow-x-clip">
+      {/* Desktop Fixed Sidebar (never clips or leaves bottom gap on scroll) */}
       <aside
         className={cn(
-          'hidden lg:block shrink-0 transition-[width] duration-200 sticky top-0 h-screen no-print',
+          'hidden lg:block fixed inset-y-0 left-0 z-40 transition-[width] duration-200 no-print',
           collapsed ? 'w-[68px]' : 'w-[244px]'
         )}
       >
@@ -335,7 +335,7 @@ export const AppShell: React.FC = () => {
       )}
 
       {/* Main Column */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className={cn('min-h-screen min-w-0 flex flex-col transition-[padding] duration-200', collapsed ? 'lg:pl-[68px]' : 'lg:pl-[244px]')}>
         {/* Clean Uncluttered Architectural Topbar */}
         <header className="h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-4 sm:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">

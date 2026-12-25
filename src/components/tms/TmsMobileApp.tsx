@@ -15,7 +15,15 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTms } from '@/store/TmsContext';
-import { TMS_CALENDAR_DAYS, TMS_TODAY, TMS_TODAY_CLASSES, TmsAttendanceStatus, TmsRole } from '@/data/tmsSeed';
+import {
+  getSlotsForStudentOnDate,
+  getVisibleNoticesForRole,
+  TMS_CALENDAR_DAYS,
+  TMS_TODAY,
+  TMS_UPCOMING_DAYS,
+  TmsAttendanceStatus,
+  TmsRole,
+} from '@/data/tmsSeed';
 import { cn, computeGrade, formatINR } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -36,6 +44,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
 
   const [tab, setTab] = useState<MobileTab>('home');
   const [date, setDate] = useState(TMS_TODAY);
+  const [classDate, setClassDate] = useState(TMS_TODAY);
   const [batchFilter, setBatchFilter] = useState('batch-12-com');
   const [leaveReason, setLeaveReason] = useState('');
 
@@ -254,22 +263,50 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                       </div>
                     </div>
 
-                    <div className="bg-white border border-[#DFDAD0] rounded-[4px] p-3 space-y-2">
-                      <div className="text-xs font-bold text-[#181817]">Today&apos;s Classes</div>
-                      {TMS_TODAY_CLASSES.filter((c) => c.batchId === student.batchId).map((cls) => (
-                        <div key={cls.id} className="flex items-start justify-between gap-2 border-t border-[#EAE5DC] pt-2 text-[11px]">
-                          <div>
-                            <div className="font-semibold text-[#181817]">{cls.subject}</div>
+                    <div className="bg-white border border-[#DFDAD0] rounded-[4px] p-3 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#181817]">Classes</span>
+                        <span className="text-[10px] text-[#716D66]">{classDate}</span>
+                      </div>
+                      <div className="grid grid-cols-5 gap-1">
+                        {TMS_UPCOMING_DAYS.map((d) => {
+                          const slotsD = getSlotsForStudentOnDate(state.timetable, student.id, student.batchId, d.date);
+                          const hasSp = slotsD.some((s) => s.kind !== 'regular');
+                          const active = classDate === d.date;
+                          return (
+                            <button
+                              key={d.date}
+                              onClick={() => setClassDate(d.date)}
+                              className={cn(
+                                'relative py-1.5 rounded-[2px] border text-center',
+                                active ? 'bg-[#181817] text-white border-[#181817]' : 'bg-[#F5F2EC] border-[#DFDAD0] text-[#181817]'
+                              )}
+                            >
+                              <div className="text-[8.5px] uppercase opacity-70">{d.dayShort}</div>
+                              <div className="text-[11px] font-bold leading-tight">{d.dayNum}</div>
+                              {hasSp && <span className={cn('absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full', active ? 'bg-[#E8A985]' : 'bg-[#C87143]')} />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {getSlotsForStudentOnDate(state.timetable, student.id, student.batchId, classDate).map((cls) => (
+                        <div key={cls.id} className={cn('flex items-start justify-between gap-2 border-t border-[#EAE5DC] pt-2 text-[11px]', cls.kind === 'extra' && 'bg-[#FBF1EB] -mx-1 px-1.5 pb-1.5 rounded-[2px]')}>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#181817] flex items-center gap-1.5 flex-wrap">
+                              <span>{cls.subject}</span>
+                              {cls.kind === 'extra' && <span className="text-[8.5px] font-bold uppercase px-1 bg-[#C87143] text-white rounded-[2px]">Extra</span>}
+                              {cls.kind === 'rescheduled' && <span className="text-[8.5px] font-bold uppercase px-1 bg-[#9A5D12] text-white rounded-[2px]">Changed</span>}
+                            </div>
                             <div className="text-[10px] text-[#716D66]">{cls.teacher} · {cls.room}</div>
                           </div>
-                          <span className="text-[10px] font-semibold text-[#8F4824] shrink-0">{cls.time.split('–')[0].trim()}</span>
+                          <span className="text-[10px] font-semibold text-[#8F4824] shrink-0 tabular-nums">{cls.startTime}</span>
                         </div>
                       ))}
                     </div>
 
                     <div className="bg-white border border-[#DFDAD0] rounded-[4px] p-3 space-y-2">
                       <div className="text-xs font-bold text-[#181817]">Notifications</div>
-                      {state.notices.slice(0, 2).map((n) => (
+                      {getVisibleNoticesForRole(state.notices, 'student', student.batchId).slice(0, 2).map((n) => (
                         <div key={n.id} className="text-[11px] border-t border-[#EAE5DC] pt-1.5">
                           <div className="font-semibold">{n.title}</div>
                           <div className="text-[#716D66] line-clamp-2">{n.body}</div>
@@ -292,6 +329,42 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                         </div>
                         <div className="text-[10px] text-[#716D66] capitalize">{student.feeStatus}</div>
                       </div>
+                    </div>
+
+                    <div className="bg-white border border-[#DFDAD0] rounded-[4px] p-3 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#181817]">Ward&apos;s Classes</div>
+                      <div className="grid grid-cols-5 gap-1">
+                        {TMS_UPCOMING_DAYS.map((d) => {
+                          const slotsD = getSlotsForStudentOnDate(state.timetable, student.id, student.batchId, d.date);
+                          const hasSp = slotsD.some((s) => s.kind !== 'regular');
+                          const active = classDate === d.date;
+                          return (
+                            <button
+                              key={d.date}
+                              onClick={() => setClassDate(d.date)}
+                              className={cn(
+                                'relative py-1.5 rounded-[2px] border text-center',
+                                active ? 'bg-[#181817] text-white border-[#181817]' : 'bg-[#F5F2EC] border-[#DFDAD0] text-[#181817]'
+                              )}
+                            >
+                              <div className="text-[8.5px] uppercase opacity-70">{d.dayShort}</div>
+                              <div className="text-[11px] font-bold leading-tight">{d.dayNum}</div>
+                              {hasSp && <span className={cn('absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full', active ? 'bg-[#E8A985]' : 'bg-[#C87143]')} />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {getSlotsForStudentOnDate(state.timetable, student.id, student.batchId, classDate).map((cls) => (
+                        <div key={cls.id} className="flex items-start justify-between gap-2 border-t border-[#EAE5DC] pt-1.5 text-[11px]">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[#181817] truncate">
+                              {cls.subject}{cls.kind === 'extra' ? ' · Extra' : cls.kind === 'rescheduled' ? ' · Changed' : ''}
+                            </div>
+                            <div className="text-[10px] text-[#716D66]">{cls.teacher} · {cls.room}</div>
+                          </div>
+                          <span className="text-[10px] font-semibold text-[#8F4824] shrink-0 tabular-nums">{cls.startTime}</span>
+                        </div>
+                      ))}
                     </div>
 
                     <div className="bg-white border border-[#DFDAD0] rounded-[4px] p-3 space-y-2">
@@ -543,7 +616,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
             })}
 
             <div className="text-xs font-bold text-[#3F3C37] pt-1">Admin Notices</div>
-            {state.notices.map((n) => (
+            {getVisibleNoticesForRole(state.notices, role, student.batchId).map((n) => (
               <div key={n.id} className="bg-white border border-[#DFDAD0] rounded-[4px] p-3 text-[11px] space-y-1">
                 <div className="font-bold text-xs">{n.title}</div>
                 <div className="text-[#5C5852]">{n.body}</div>

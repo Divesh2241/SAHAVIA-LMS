@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Copy, Lock, Search, Send } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { AttendanceRing } from '@/components/shared/StudioPrimitives';
 import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
 import { TMS_CALENDAR_DAYS, TMS_TODAY, TmsAttendanceStatus } from '@/data/tmsSeed';
@@ -30,6 +31,63 @@ export const TmsAttendancePage: React.FC = () => {
   const absentees = rows.filter((r) => r.entry?.status === 'absent');
 
   if (!canMark) {
+    if (state.activeRole === 'parent') {
+      const ward = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
+      const history = state.attendance
+        .filter((a) => a.studentId === ward.id)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const attended = history.filter((a) => a.status === 'present' || a.status === 'late').length;
+      const pct = history.length ? Math.round((attended / history.length) * 100) : 100;
+      return (
+        <div className="space-y-6">
+          <PageHeader
+            eyebrow={`Read-Only Ward Log · ${ward.fullName}`}
+            title="Attendance History"
+            description="Every day's status and exact arrival time marked by faculty (editing is restricted to Teachers & Admin)."
+          />
+          <Card className="p-6 flex flex-col sm:flex-row items-center gap-6">
+            <AttendanceRing percent={pct} size={96} strokeWidth={7} />
+            <div className="text-center sm:text-left space-y-1">
+              <div className="font-display text-xl font-medium text-foreground">
+                {attended} of {history.length} classes attended
+              </div>
+              <div className="text-[13px] text-muted-foreground">
+                Absent alerts are shared automatically to App &amp; WhatsApp (Demo).
+              </div>
+            </div>
+          </Card>
+          <Card className="overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-[13.5px]">
+                <thead>
+                  <tr className="border-b border-border bg-surface-muted/40 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    <th className="py-3.5 px-6">Date</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 px-4">Arrived At</th>
+                    <th className="py-3.5 px-6 text-right">Marked By</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {history.map((h) => (
+                    <tr key={h.date} className="hover:bg-surface-muted/35">
+                      <td className="py-3.5 px-6 font-medium tabular-nums">{h.date}</td>
+                      <td className="py-3.5 px-4">
+                        <Badge tone={h.status === 'absent' ? 'danger' : h.status === 'late' ? 'warning' : h.status === 'leave' ? 'info' : 'success'}>
+                          {h.status.charAt(0).toUpperCase() + h.status.slice(1)}
+                        </Badge>
+                      </td>
+                      <td className="py-3.5 px-4 tabular-nums text-muted-foreground">{h.arrivalTime || '—'}</td>
+                      <td className="py-3.5 px-6 text-right text-muted-foreground">{h.markedBy}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+      );
+    }
+
     return (
       <Card className="p-12 text-center space-y-2.5">
         <Lock className="h-7 w-7 text-copper mx-auto" />

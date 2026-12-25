@@ -4,21 +4,29 @@ import {
   TMS_TODAY,
   TmsAttendanceStatus,
   TmsMediaItem,
+  TmsNotice,
   TmsRole,
   TmsState,
   TmsStudent,
+  TmsTimetableSlot,
 } from '@/data/tmsSeed';
 import { formatINR, uid } from '@/lib/utils';
 import { toast } from 'sonner';
 
-const TMS_STORAGE_KEY = 'sahavia_tms_bs_academy_v1';
+const TMS_STORAGE_KEY = 'sahavia_tms_bs_academy_v2';
 
 function loadTmsState(): TmsState {
   try {
     const raw = localStorage.getItem(TMS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as TmsState;
-      if (parsed && parsed.version === 1 && Array.isArray(parsed.students) && parsed.students.length > 0) {
+      if (
+        parsed &&
+        parsed.version === 2 &&
+        Array.isArray(parsed.students) &&
+        parsed.students.length > 0 &&
+        Array.isArray(parsed.timetable)
+      ) {
         return parsed;
       }
     }
@@ -70,9 +78,15 @@ interface TmsContextValue {
     marks: Record<string, number>;
   }) => void;
   addMediaItem: (payload: Omit<TmsMediaItem, 'id'>) => void;
-  addNotice: (payload: { title: string; body: string; audience: 'all' | 'batch-12-com' | 'batch-12-sci' | 'batch-11-com' | 'batch-11-sci' }) => void;
+  addNotice: (payload: { title: string; body: string; audience: TmsNotice['audience'] }) => void;
   submitParentLeave: (payload: { studentId: string; fromDate: string; toDate: string; reason: string }) => void;
   reviewLeave: (leaveId: string, approve: boolean) => void;
+  addTimetableSlot: (payload: Omit<TmsTimetableSlot, 'id' | 'createdBy'>) => void;
+  rescheduleSlot: (
+    slotId: string,
+    payload: { date: string; startTime: string; endTime: string; room: string; teacher: string; note?: string; cancel?: boolean }
+  ) => void;
+  deleteTimetableSlot: (slotId: string) => void;
 }
 
 const TmsContext = createContext<TmsContextValue | null>(null);
@@ -339,7 +353,7 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const addNotice = useCallback((payload: {
-    title: string; body: string; audience: 'all' | 'batch-12-com' | 'batch-12-sci' | 'batch-11-com' | 'batch-11-sci';
+    title: string; body: string; audience: TmsNotice['audience'];
   }) => {
     setState((prev) => ({
       ...prev,
@@ -403,16 +417,155 @@ export const TmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toast.success(approve ? 'Leave approved.' : 'Leave rejected.');
   }, []);
 
+  const addTimetableSlot = useCallback((payload: Omit<TmsTimetableSlot, 'id' | 'createdBy'>) => {
+    setState((prev) => {
+      const creator = prev.activeRole === 'admin' ? 'Director' : 'Ashish Rathi';
+      const newSlot: TmsTimetableSlot = {
+        id: uid('tms-tt'),
+        createdBy: creator,
+        ...payload,
+      };
+      const batch = prev.batches.find((b) => b.id === payload.batchId);
+      const isExtra = payload.kind === 'extra';
+      const targetStudents =
+        payload.targetScope === 'individual' && payload.targetStudentIds?.length
+          ? prev.students.filter((s) => payload.targetStudentIds!.includes(s.id))
+          : prev.students.filter((s) => s.batchId === payload.batchId);
+
+      const newAlerts = targetStudents.slice(0, payload.targetScope === 'individual' ? 25 : 4).map((stu) => ({
+        id: uid('tal'),
+        studentId: stu.id,
+        parentName: stu.parentName,
+        parentPhone: stu.parentPhone,
+        type: 'schedule' as const,
+        message: `${isExtra ? 'Extra Class' : 'Class Update'}: ${payload.subject} by ${payload.teacher} on ${payload.date || 'Weekly schedule'} (${payload.startTime} – ${payload.endTime}, ${payload.room}).${payload.note ? ` Note: ${payload.note}` : ''}`,
+        sentAt: `${TMS_TODAY} ${nowTime12()}`,
+        channel: 'WhatsApp (Demo)' as const,
+      }));
+
+      const noticeTitle = isExtra
+        ? payload.targetScope === 'individual'
+          ? `Personal Extra Class — ${payload.subject}`
+          : `Extra Class — ${batch?.code || ''} ${payload.subject}`
+        : `Timetable Updated — ${batch?.code || ''} ${payload.subject}`;
+
+      const noticeBody = `${payload.subject} with ${payload.teacher} scheduled on ${payload.date || 'weekly timetable'} from ${payload.startTime} to ${payload.endTime} (${payload.room}).${payload.note ? ` ${payload.note}` : ''}`;
+
+      return {
+        ...prev,
+        timetable: [newSlot, ...prev.timetable],
+        alerts: [...newAlerts, ...prev.alerts],
+        notices:
+          payload.targetScope === 'batch'
+            ? [
+                {
+                  id: uid('tms-n'),
+                  title: noticeTitle,
+                  body: noticeBody,
+                  authorName: creator,
+                  authorRole: prev.activeRole === 'admin' ? 'admin' : 'teacher',
+                  audience: (payload.batchId as TmsNotice['audience']) || 'all',
+                  createdAt: `${TMS_TODAY} ${nowTime12()}`,
+                },
+                ...prev.notices,
+              ]
+            : prev.notices,
+      };
+    });
+    toast.success(
+      payload.targetScope === 'individual'
+        ? `Extra class sent to ${payload.targetStudentIds?.length || 1} student(s) & parent(s).`
+        : 'Timetable updated & notification sent to batch and parents.'
+    );
+  }, []);
+
+  const rescheduleSlot = useCallback(
+    (
+      slotId: string,
+      payload: { date: string; startTime: string; endTime: string; room: string; teacher: string; note?: string; cancel?: boolean }
+    ) => {
+      setState((prev) => {
+        const orig = prev.timetable.find((s) => s.id === slotId);
+        if (!orig) return prev;
+        const creator = prev.activeRole === 'admin' ? 'Director' : 'Ashish Rathi';
+        const overrideSlot: TmsTimetableSlot = {
+          id: uid('tms-ovr'),
+          batchId: orig.batchId,
+          targetScope: orig.targetScope,
+          targetStudentIds: orig.targetStudentIds,
+          date: payload.date,
+          startTime: payload.startTime,
+          endTime: payload.endTime,
+          subject: orig.subject,
+          teacher: payload.teacher,
+          room: payload.room,
+          topic: orig.topic,
+          kind: payload.cancel ? 'cancelled' : 'rescheduled',
+          originalTime: `${orig.startTime} – ${orig.endTime}`,
+          note: payload.note,
+          createdBy: creator,
+        };
+        const batchStudents = prev.students.filter((s) => s.batchId === orig.batchId);
+        const newAlerts = batchStudents.slice(0, 4).map((stu) => ({
+          id: uid('tal'),
+          studentId: stu.id,
+          parentName: stu.parentName,
+          parentPhone: stu.parentPhone,
+          type: 'schedule' as const,
+          message: payload.cancel
+            ? `${orig.subject} class on ${payload.date} (${orig.startTime}) has been CANCELLED.${payload.note ? ` Reason: ${payload.note}` : ''}`
+            : `${orig.subject} class on ${payload.date} moved from ${orig.startTime}–${orig.endTime} to ${payload.startTime}–${payload.endTime} (${payload.room}, ${payload.teacher}).`,
+          sentAt: `${TMS_TODAY} ${nowTime12()}`,
+          channel: 'WhatsApp (Demo)' as const,
+        }));
+        const batch = prev.batches.find((b) => b.id === orig.batchId);
+        return {
+          ...prev,
+          timetable: [overrideSlot, ...prev.timetable],
+          alerts: [...newAlerts, ...prev.alerts],
+          notices: [
+            {
+              id: uid('tms-n'),
+              title: payload.cancel
+                ? `Class Cancelled — ${batch?.code || ''} ${orig.subject}`
+                : `Class Rescheduled — ${batch?.code || ''} ${orig.subject}`,
+              body: payload.cancel
+                ? `On ${payload.date}, ${orig.subject} (${orig.startTime}) is cancelled.${payload.note ? ` ${payload.note}` : ''}`
+                : `On ${payload.date}, ${orig.subject} moved to ${payload.startTime} – ${payload.endTime} in ${payload.room} with ${payload.teacher}.`,
+              authorName: creator,
+              authorRole: prev.activeRole === 'admin' ? 'admin' : 'teacher',
+              audience: (orig.batchId as TmsNotice['audience']) || 'all',
+              createdAt: `${TMS_TODAY} ${nowTime12()}`,
+            },
+            ...prev.notices,
+          ],
+        };
+      });
+      toast.success(payload.cancel ? 'Class marked cancelled & notified.' : 'Class rescheduled & notified.');
+    },
+    []
+  );
+
+  const deleteTimetableSlot = useCallback((slotId: string) => {
+    setState((prev) => ({
+      ...prev,
+      timetable: prev.timetable.filter((s) => s.id !== slotId),
+    }));
+    toast.success('Class removed from timetable.');
+  }, []);
+
   const value = useMemo(
     () => ({
       state, setRole, resetTms, markAttendance, markBatchAllPresent, shareAbsenteesWithParents,
       recordFeePayment, sendFeeReminder, addStudent, addHomework, submitHomework,
       saveResult, addMediaItem, addNotice, submitParentLeave, reviewLeave,
+      addTimetableSlot, rescheduleSlot, deleteTimetableSlot,
     }),
     [
       state, setRole, resetTms, markAttendance, markBatchAllPresent, shareAbsenteesWithParents,
       recordFeePayment, sendFeeReminder, addStudent, addHomework, submitHomework,
       saveResult, addMediaItem, addNotice, submitParentLeave, reviewLeave,
+      addTimetableSlot, rescheduleSlot, deleteTimetableSlot,
     ]
   );
 

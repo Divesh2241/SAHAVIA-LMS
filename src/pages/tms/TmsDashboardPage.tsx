@@ -1,12 +1,149 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Bell, BookOpen, Calendar, Clock, Send } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Bell,
+  BookOpen,
+  Calendar,
+  CalendarClock,
+  MapPin,
+  Send,
+  User,
+} from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { AttendanceRing } from '@/components/shared/StudioPrimitives';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
-import { TMS_CALENDAR_DAYS, TMS_TODAY, TMS_TODAY_CLASSES } from '@/data/tmsSeed';
-import { formatINR } from '@/lib/utils';
+import {
+  getSlotsForStudentOnDate,
+  getVisibleNoticesForRole,
+  TMS_CALENDAR_DAYS,
+  TMS_TODAY,
+  TMS_UPCOMING_DAYS,
+  TmsStudent,
+  TmsTimetableSlot,
+} from '@/data/tmsSeed';
+import { cn, formatINR } from '@/lib/utils';
+
+/** Reusable crisp architectural CLASSES card with 5 interactive date tabs on top */
+const ClassesDateBox: React.FC<{
+  timetable: TmsTimetableSlot[];
+  student: TmsStudent;
+  onViewAll: () => void;
+}> = ({ timetable, student, onViewAll }) => {
+  const [pickedDate, setPickedDate] = useState(TMS_TODAY);
+  const activeDayMeta = TMS_UPCOMING_DAYS.find((d) => d.date === pickedDate) || TMS_UPCOMING_DAYS[0];
+  const slots = getSlotsForStudentOnDate(timetable, student.id, student.batchId, pickedDate);
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="px-6 py-4 border-b border-border bg-surface-muted/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
+            <span className="eyebrow-dot" />
+            <span>Classes</span>
+          </div>
+          <div className="text-[12.5px] text-muted-foreground">
+            {activeDayMeta.dayShort}, {activeDayMeta.dayNum} {activeDayMeta.month} · {slots.length} session{slots.length === 1 ? '' : 's'}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+          {TMS_UPCOMING_DAYS.map((d) => {
+            const daySlots = getSlotsForStudentOnDate(timetable, student.id, student.batchId, d.date);
+            const hasSpecial = daySlots.some((s) => s.kind === 'extra' || s.kind === 'rescheduled' || s.kind === 'cancelled');
+            const active = pickedDate === d.date;
+            return (
+              <button
+                key={d.date}
+                type="button"
+                onClick={() => setPickedDate(d.date)}
+                className={cn(
+                  'relative px-3.5 py-2 rounded-[3px] border text-center transition-colors min-w-[60px] shrink-0',
+                  active
+                    ? 'bg-ink text-white border-ink dark:bg-copper dark:border-copper'
+                    : 'bg-surface text-foreground border-border hover:border-ink/40'
+                )}
+              >
+                <div className={cn('text-[10px] uppercase tracking-[0.06em] font-semibold', active ? 'text-white/70' : 'text-muted-foreground')}>
+                  {d.dayShort}
+                </div>
+                <div className="font-display text-[17px] font-medium leading-tight mt-0.5 tabular-nums">
+                  {d.dayNum}
+                </div>
+                {hasSpecial && (
+                  <span
+                    className={cn('absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full', active ? 'bg-[#E8A985]' : 'bg-copper')}
+                    title="Extra or rescheduled class"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="divide-y divide-border">
+        {slots.length === 0 ? (
+          <div className="px-6 py-9 text-center text-[13.5px] text-muted-foreground">
+            No classes scheduled on this day.
+          </div>
+        ) : (
+          slots.map((sl) => (
+            <div
+              key={sl.id}
+              className={cn(
+                'px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+                sl.kind === 'extra' && 'bg-copper-50/45 dark:bg-copper/10',
+                sl.kind === 'cancelled' && 'opacity-60'
+              )}
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={cn('font-display text-[15.5px] font-semibold text-foreground', sl.kind === 'cancelled' && 'line-through')}>
+                    {sl.subject}
+                  </span>
+                  {sl.kind === 'extra' && (
+                    <Badge tone="gold">{sl.targetScope === 'individual' ? 'Personal Extra' : 'Extra Class'}</Badge>
+                  )}
+                  {sl.kind === 'rescheduled' && <Badge tone="warning">Rescheduled</Badge>}
+                  {sl.kind === 'cancelled' && <Badge tone="danger">Cancelled</Badge>}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" /> {sl.teacher}</span>
+                  <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {sl.room}</span>
+                  <span className="truncate">{sl.topic}</span>
+                </div>
+              </div>
+              <div className="sm:text-right shrink-0">
+                <div className="text-[13.5px] font-semibold text-copper-700 dark:text-copper-300 tabular-nums">
+                  {sl.startTime} – {sl.endTime}
+                </div>
+                {sl.originalTime && (
+                  <div className="text-[11px] text-muted-foreground line-through tabular-nums">Was {sl.originalTime}</div>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="px-6 py-3 border-t border-border bg-surface-muted/25 flex items-center justify-between text-[12px]">
+        <span className="text-muted-foreground inline-flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-copper inline-block" />
+          Dot indicates extra or changed class
+        </span>
+        <button
+          onClick={onViewAll}
+          className="font-medium text-foreground hover:text-copper inline-flex items-center gap-1 transition-colors"
+        >
+          <span>Full Timetable</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </Card>
+  );
+};
 
 export const TmsDashboardPage: React.FC = () => {
   const { state, shareAbsenteesWithParents, sendFeeReminder } = useTms();
@@ -16,61 +153,79 @@ export const TmsDashboardPage: React.FC = () => {
   const role = state.activeRole;
   const student = state.students.find((s) => s.id === state.activeStudentId) || state.students[0];
 
+  // Upcoming extra/rescheduled classes targeting this student (batch OR individual)
+  const upcomingSpecial = state.timetable
+    .filter((sl) => {
+      if (!sl.date || sl.kind === 'regular') return false;
+      if (sl.targetScope === 'individual') return Boolean(sl.targetStudentIds?.includes(student.id));
+      return sl.batchId === student.batchId;
+    })
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
   // =========================================================================
-  // 1. STUDENT HOME — ZERO FEE MESSAGES, ULTRA CLEAN
-  //    (Today's Classes · My Attendance · Homework Assigned · Notifications)
+  // 1. STUDENT HOME — Extra Class banner + 5-Date CLASSES box + NO FEE NOTICES
   // =========================================================================
   if (role === 'student') {
-    const myClasses = TMS_TODAY_CLASSES.filter((c) => c.batchId === student.batchId);
     const myHistory = state.attendance.filter((a) => a.studentId === student.id);
     const myPresent = myHistory.filter((a) => a.status === 'present' || a.status === 'late').length;
     const myAttPct = myHistory.length ? Math.round((myPresent / myHistory.length) * 100) : 100;
     const myToday = myHistory.find((a) => a.date === TMS_TODAY);
 
     const myHw = state.homework.filter((h) => h.batchId === student.batchId);
-    const myNotices = state.notices.filter((n) => n.audience === 'all' || n.audience === student.batchId);
+    const myNotices = getVisibleNoticesForRole(state.notices, 'student', student.batchId);
     const latestTest = state.results.find((r) => r.batchId === student.batchId && r.published);
+    const leadSpecial = upcomingSpecial[0];
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-7">
         <PageHeader
           eyebrow={`Class ${student.classLevel} · Roll #${student.rollNo} · Saturday, 26 Dec`}
           title={`Hello, ${student.fullName}`}
-          description="Your classes today, attendance standing, assigned homework, and latest academy notices."
+          description="Your upcoming classes, extra sessions, attendance, homework, and academic notices."
           actions={
-            <Button variant="outline" onClick={() => navigate('/tms/academics')}>
-              <span>Homework &amp; Marks</span>
+            <Button variant="outline" onClick={() => navigate('/tms/timetable')}>
+              <span>Full Timetable</span>
               <ArrowUpRight className="h-4 w-4" />
             </Button>
           }
         />
 
-        {/* Row 1: Today's Class Schedule + Attendance Summary */}
-        <div className="grid lg:grid-cols-3 gap-6">
-          <Card className="lg:col-span-2">
-            <CardHeader className="px-6 py-4">
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-copper" />
-                <CardTitle>Today&apos;s Classes</CardTitle>
+        {/* Top Highlight: Extra Class or Class Change (visible immediately at the top!) */}
+        {leadSpecial && (
+          <div className="rounded-[4px] sahavia-obsidian text-white p-5 sm:p-6 border border-[#2B2A27] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-2.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#D98C60]">
+                <span className="eyebrow-dot" />
+                <span>
+                  {leadSpecial.kind === 'extra'
+                    ? leadSpecial.targetScope === 'individual'
+                      ? 'Personal Extra Class Assigned'
+                      : 'Extra Class Scheduled'
+                    : leadSpecial.kind === 'cancelled'
+                      ? 'Class Cancelled'
+                      : 'Class Rescheduled'}
+                </span>
               </div>
-              <span className="text-[12px] text-muted-foreground tabular-nums">{myClasses.length} sessions</span>
-            </CardHeader>
-            <CardContent className="p-0 divide-y divide-border">
-              {myClasses.map((cls) => (
-                <div key={cls.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <div className="font-semibold text-[14.5px] text-foreground">{cls.subject}</div>
-                    <div className="text-[13px] text-muted-foreground mt-0.5">
-                      {cls.teacher} · {cls.room} · {cls.topic}
-                    </div>
-                  </div>
-                  <span className="text-[13px] font-semibold text-copper-700 dark:text-copper-300 shrink-0 tabular-nums">
-                    {cls.time}
-                  </span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+              <div className="font-display text-[20px] sm:text-[22px] font-medium tracking-[-0.025em]">
+                {leadSpecial.subject}
+              </div>
+              <div className="text-[13px] text-white/70">
+                {leadSpecial.date} · {leadSpecial.startTime} – {leadSpecial.endTime} · {leadSpecial.teacher} · {leadSpecial.room}
+                {leadSpecial.originalTime ? ` (was ${leadSpecial.originalTime})` : ''}
+              </div>
+            </div>
+            <Button onClick={() => navigate('/tms/timetable')} className="shrink-0">
+              <span>View Schedule</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
+
+        {/* Main Hero Row: Interactive 5-Date CLASSES Box + Attendance Ring */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <ClassesDateBox timetable={state.timetable} student={student} onViewAll={() => navigate('/tms/timetable')} />
+          </div>
 
           <Card>
             <CardHeader className="px-6 py-4">
@@ -99,7 +254,7 @@ export const TmsDashboardPage: React.FC = () => {
           </Card>
         </div>
 
-        {/* Row 2: Homework Assigned + Notifications (zero fee alerts!) */}
+        {/* Row 2: Homework Assigned + Academic Notifications (ZERO fee notices!) */}
         <div className="grid lg:grid-cols-2 gap-6">
           <Card>
             <CardHeader className="px-6 py-4">
@@ -154,20 +309,25 @@ export const TmsDashboardPage: React.FC = () => {
   }
 
   // =========================================================================
-  // 2. PARENT HOME — Attendance + Fees (App & WhatsApp) + Leave
+  // 2. PARENT HOME — Timetable + Extra Classes + Attendance History + Fees
   // =========================================================================
   if (role === 'parent') {
-    const myToday = state.attendance.find((a) => a.studentId === student.id && a.date === TMS_TODAY);
+    const myHistory = state.attendance
+      .filter((a) => a.studentId === student.id)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const myPresent = myHistory.filter((a) => a.status === 'present' || a.status === 'late').length;
+    const myAttPct = myHistory.length ? Math.round((myPresent / myHistory.length) * 100) : 100;
+    const myToday = myHistory.find((a) => a.date === TMS_TODAY);
     const feeBal = Math.max(0, student.monthlyFee - student.feePaid);
     const myAlerts = state.alerts.filter((a) => a.studentId === student.id);
     const latestTest = state.results.find((r) => r.batchId === student.batchId && r.published);
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-7">
         <PageHeader
           eyebrow={`Parent Portal · ${student.fullName} (Class ${student.classLevel})`}
           title={`Hello, ${student.parentName}`}
-          description="Track daily arrival time, tuition fee status, test marks, and leave requests."
+          description="Ward's live timetable, extra classes, daily attendance with arrival times, tuition fees, and leave requests."
           actions={
             <Button onClick={() => navigate('/tms/notices')}>
               <span>Apply Leave</span>
@@ -176,68 +336,95 @@ export const TmsDashboardPage: React.FC = () => {
           }
         />
 
+        {/* Summary Strip */}
         <div className="grid sm:grid-cols-3 gap-5">
-          <Card className="p-6">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Today&apos;s Attendance</div>
-            <div className="font-display text-[26px] font-medium text-foreground mt-2.5 capitalize">
-              {myToday?.status || 'Pending'}
+          <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/attendance')}>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Attendance</div>
+            <div className="font-display text-[26px] font-medium text-foreground mt-2 tabular-nums">
+              {myAttPct}% · <span className="capitalize text-[19px]">{myToday?.status || 'Pending'}</span>
             </div>
-            <div className="text-[12.5px] text-muted-foreground mt-1.5">
-              {myToday?.arrivalTime ? `Arrived at ${myToday.arrivalTime}` : 'No arrival logged'}
+            <div className="text-[12.5px] text-muted-foreground mt-1">
+              {myToday?.arrivalTime ? `Today arrived ${myToday.arrivalTime}` : 'No arrival logged today'}
             </div>
           </Card>
 
           <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/fees')}>
             <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Tuition Fees</div>
-            <div className="font-display text-[26px] font-medium text-foreground mt-2.5 tabular-nums">
+            <div className="font-display text-[26px] font-medium text-foreground mt-2 tabular-nums">
               {student.feeStatus === 'paid' ? 'Paid' : `${formatINR(feeBal)} Due`}
             </div>
-            <div className="text-[12.5px] text-muted-foreground mt-1.5">
+            <div className="text-[12.5px] text-muted-foreground mt-1">
               {student.feeStatus === 'paid' ? `Receipt ${student.receiptNo || ''}` : `Due by ${student.feeDueDate}`}
             </div>
           </Card>
 
           <Card className="p-6 cursor-pointer card-tactile" onClick={() => navigate('/tms/academics')}>
             <div className="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">Latest Test Result</div>
-            <div className="font-display text-[26px] font-medium text-foreground mt-2.5 tabular-nums">
+            <div className="font-display text-[26px] font-medium text-foreground mt-2 tabular-nums">
               {latestTest ? `${latestTest.marks[student.id] ?? 0} / ${latestTest.maxMarks}` : '—'}
             </div>
-            <div className="text-[12.5px] text-muted-foreground mt-1.5 truncate">{latestTest?.testTitle || 'No test yet'}</div>
+            <div className="text-[12.5px] text-muted-foreground mt-1 truncate">{latestTest?.testTitle || 'No test yet'}</div>
           </Card>
         </div>
 
-        <Card>
-          <CardHeader className="px-6 py-4">
-            <CardTitle>Alerts &amp; Fee Messages (App + WhatsApp)</CardTitle>
-            <span className="text-[12px] text-muted-foreground tabular-nums">{myAlerts.length} messages</span>
-          </CardHeader>
-          <CardContent className="p-0 divide-y divide-border">
-            {myAlerts.length === 0 ? (
-              <div className="px-6 py-8 text-center text-sm text-muted-foreground">No alerts yet.</div>
-            ) : (
-              myAlerts.map((a) => (
-                <div key={a.id} className="px-6 py-4 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <Badge tone={a.type === 'absence' ? 'danger' : a.type === 'fee' ? 'gold' : 'navy'}>
+        {/* Interactive 5-Date Ward CLASSES Box */}
+        <ClassesDateBox timetable={state.timetable} student={student} onViewAll={() => navigate('/tms/timetable')} />
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Recent Attendance Log for Parent */}
+          <Card>
+            <CardHeader className="px-6 py-4">
+              <CardTitle>Recent Attendance Log</CardTitle>
+              <Button variant="ghost" size="sm" onClick={() => navigate('/tms/attendance')}>
+                Full History <ArrowUpRight className="h-3.5 w-3.5" />
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0 divide-y divide-border">
+              {myHistory.slice(0, 5).map((h) => (
+                <div key={h.date} className="px-6 py-3.5 flex items-center justify-between gap-3 text-[13.5px]">
+                  <span className="tabular-nums font-medium">{h.date}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[12.5px] text-muted-foreground tabular-nums">{h.arrivalTime || '—'}</span>
+                    <Badge tone={h.status === 'absent' ? 'danger' : h.status === 'late' ? 'warning' : h.status === 'leave' ? 'info' : 'success'}>
+                      {h.status.charAt(0).toUpperCase() + h.status.slice(1)}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Parent Alerts (In-App + WhatsApp) */}
+          <Card>
+            <CardHeader className="px-6 py-4">
+              <CardTitle>Alerts &amp; Fee Messages (App + WhatsApp)</CardTitle>
+              <span className="text-[12px] text-muted-foreground tabular-nums">{myAlerts.length}</span>
+            </CardHeader>
+            <CardContent className="p-0 divide-y divide-border">
+              {myAlerts.length === 0 ? (
+                <div className="px-6 py-8 text-center text-sm text-muted-foreground">No alerts yet.</div>
+              ) : (
+                myAlerts.slice(0, 4).map((a) => (
+                  <div key={a.id} className="px-6 py-4 space-y-1">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <Badge tone={a.type === 'absence' ? 'danger' : a.type === 'fee' ? 'gold' : a.type === 'schedule' ? 'info' : 'navy'}>
                         {a.type}
                       </Badge>
-                      <span className="text-[12px] text-muted-foreground">App + WhatsApp (Demo)</span>
+                      <span className="text-[11.5px] text-muted-foreground tabular-nums">{a.sentAt}</span>
                     </div>
-                    <span className="text-[12px] text-muted-foreground tabular-nums">{a.sentAt}</span>
+                    <p className="text-[13px] text-foreground leading-relaxed">{a.message}</p>
                   </div>
-                  <p className="text-[13.5px] text-foreground leading-relaxed">{a.message}</p>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
 
   // =========================================================================
-  // 3. ADMIN / TEACHER HOME — CALM, ARCHITECTURAL, ZERO CLOT
+  // 3. ADMIN / TEACHER HOME — Clean Overview + Quick Extra Class & Attendance
   // =========================================================================
   const dayAbsentees = useMemo(
     () =>
@@ -259,12 +446,17 @@ export const TmsDashboardPage: React.FC = () => {
       <PageHeader
         eyebrow={`Classes 11 & 12 · ${state.students.length} students · Saturday, 26 Dec`}
         title={role === 'admin' ? 'Academy Overview' : 'Teacher Overview'}
-        description="Daily attendance status, absentee alerts to parents, and pending tuition reminders."
+        description="Daily attendance, extra class scheduling, absentee notices, and pending tuition reminders."
         actions={
-          <Button onClick={() => navigate('/tms/attendance')}>
-            <span>Mark Attendance</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => navigate('/tms/timetable')}>
+              <CalendarClock className="h-4 w-4" /> Extra Class / Timetable
+            </Button>
+            <Button onClick={() => navigate('/tms/attendance')}>
+              <span>Mark Attendance</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Button>
+          </>
         }
       />
 

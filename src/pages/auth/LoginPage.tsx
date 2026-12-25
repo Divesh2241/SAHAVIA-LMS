@@ -128,9 +128,9 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3EFE8] text-[#181817]">
+    <div className="min-h-screen flex flex-col bg-[#F3EFE8] text-[#181817] w-full max-w-full overflow-x-clip">
       {/* Architectural Top Bar (inspired by clean studio headers) */}
-      <header className="h-16 px-6 lg:px-10 bg-[#F3EFE8] border-b border-[#DFDAD0] flex items-center justify-between gap-4 shrink-0">
+      <header className="h-16 px-4 sm:px-6 lg:px-10 bg-[#F3EFE8] border-b border-[#DFDAD0] flex items-center justify-between gap-4 shrink-0">
         <BrandLogo size="sm" subtitle="Sector 7, Karnal · Haryana" />
         <div className="flex items-center gap-3">
           <span className="stamp-demo hidden sm:inline-flex">Sandbox Demo</span>
@@ -160,9 +160,9 @@ export const LoginPage: React.FC = () => {
       </header>
 
       {/* Main Split Workspace */}
-      <div className="flex-1 grid lg:grid-cols-12">
+      <div className="flex-1 grid lg:grid-cols-12 min-w-0">
         {/* Left: Matte Obsidian Editorial Hero */}
-        <section className="lg:col-span-6 sahavia-obsidian text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between gap-12 border-b lg:border-b-0 lg:border-r border-[#2B2A27]">
+        <section className="lg:col-span-6 min-w-0 sahavia-obsidian text-white p-8 sm:p-10 lg:p-14 flex flex-col justify-between gap-12 border-b lg:border-b-0 lg:border-r border-[#2B2A27]">
           <div className="space-y-6 max-w-lg my-auto">
             <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65">
               <span className="eyebrow-dot" />
@@ -249,8 +249,8 @@ export const LoginPage: React.FC = () => {
         </section>
 
         {/* Right: Clean, Uncluttered Portal Entry */}
-        <section className="lg:col-span-6 p-6 sm:p-10 lg:p-16 flex items-center justify-center bg-[#F3EFE8]">
-          <div className="w-full max-w-[460px] space-y-8 reveal-up">
+        <section className="lg:col-span-6 min-w-0 p-6 sm:p-10 lg:p-12 flex items-center justify-center bg-[#F3EFE8]">
+          <div className="w-full max-w-[460px] min-w-0 space-y-7 reveal-up">
             {/* Step 1: Select Suite Mode */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[#716D66]">
