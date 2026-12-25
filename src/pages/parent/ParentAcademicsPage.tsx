@@ -84,8 +84,8 @@ export const ParentAcademicsPage: React.FC = () => {
                 content={<LedgerTooltip format="pct" />}
                 cursor={{ fill: 'rgba(30, 36, 48, 0.045)' }}
               />
-              <Bar dataKey="ward" name={child.fullName} fill="#1E2430" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="batchAvg" name="Batch Avg" fill="#C58B16" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="ward" name={child.fullName} fill="#1E2640" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="batchAvg" name="Batch Avg" fill="#DC9750" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

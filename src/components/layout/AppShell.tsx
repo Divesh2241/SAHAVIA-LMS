@@ -202,7 +202,7 @@ export const AppShell: React.FC = () => {
   const unread = getUnreadCount();
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full bg-[#171C26] text-slate-200 border-r border-white/10">
+    <div className="flex flex-col h-full bg-[#1E2640] text-slate-200 border-r border-white/10">
       {/* Brand Header */}
       <div className="h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <BrandLogo

@@ -4,47 +4,47 @@
 
 @layer base {
   :root {
-    --background: 220 18% 97%;      /* Clean UMS light gray #F5F6F8 */
-    --foreground: 220 26% 14%;      /* Crisp charcoal ink #1B212D */
-    --surface: 0 0% 100%;           /* Pure white panels #FFFFFF */
-    --surface-muted: 220 16% 94%;   /* Subtle cool neutral #ECEEF2 */
-    --border: 220 15% 88%;          /* Clean hairline border #DDE1E8 */
-    --input: 220 14% 83%;
-    --ring: 220 23% 15%;
-    --primary: 220 23% 15%;         /* Structured slate charcoal #1E2430 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 330 69% 28%;       /* B.S. Academy plum maroon #7A1648 */
-    --secondary-foreground: 0 0% 100%;
-    --muted: 220 15% 93%;
-    --muted-foreground: 220 11% 42%;
-    --accent: 40 80% 43%;           /* Heritage gold #C58B16 */
-    --accent-foreground: 220 26% 12%;
-    --destructive: 4 76% 40%;       /* Clean crimson #B42318 */
+    --background: 45 20% 96%;       /* Soft warm alabaster #F7F6F3 */
+    --foreground: 224 27% 18%;      /* Calm dark blue-slate ink #22293A */
+    --surface: 0 0% 100%;           /* Crisp white cards #FFFFFF */
+    --surface-muted: 40 18% 92%;    /* Soft linen #EFECE6 */
+    --border: 38 16% 86%;           /* Warm subtle rule #E0DCD4 */
+    --input: 38 14% 82%;
+    --ring: 226 36% 18%;            /* Dark Blue #1E2640 */
+    --primary: 226 36% 18%;         /* Dark Blue #1E2640 */
+    --primary-foreground: 35 60% 97%;
+    --secondary: 30 67% 59%;        /* Desert Sun #DC9750 */
+    --secondary-foreground: 226 36% 14%;
+    --muted: 40 15% 92%;
+    --muted-foreground: 222 10% 42%;
+    --accent: 30 67% 59%;           /* Desert Sun #DC9750 */
+    --accent-foreground: 226 36% 14%;
+    --destructive: 3 52% 44%;       /* Soft oxide red #A93A35 */
     --destructive-foreground: 0 0% 100%;
-    --success: 152 60% 26%;         /* Calm institutional green #1B6B46 */
+    --success: 159 44% 30%;         /* Calm sage-teal #2B6E57 */
     --success-foreground: 0 0% 100%;
-    --radius: 0.5rem;               /* Clean 8px enterprise radius */
+    --radius: 0.625rem;             /* Soft refined 10px */
   }
 
   .dark {
-    --background: 222 24% 9%;       /* #12151D */
-    --foreground: 220 18% 92%;
-    --surface: 222 22% 12%;         /* #181C26 */
-    --surface-muted: 222 20% 17%;
-    --border: 222 16% 23%;
-    --input: 222 16% 26%;
-    --ring: 40 76% 52%;
-    --primary: 40 76% 52%;
-    --primary-foreground: 220 26% 10%;
-    --secondary: 330 55% 58%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 222 18% 17%;
-    --muted-foreground: 220 12% 65%;
-    --accent: 40 76% 52%;
-    --accent-foreground: 220 26% 10%;
-    --destructive: 4 70% 54%;
+    --background: 226 32% 10%;      /* Deep midnight slate #111623 */
+    --foreground: 38 25% 92%;
+    --surface: 226 28% 14%;         /* #192030 */
+    --surface-muted: 226 24% 18%;
+    --border: 226 20% 24%;
+    --input: 226 18% 28%;
+    --ring: 30 67% 59%;
+    --primary: 30 67% 59%;          /* Desert Sun #DC9750 */
+    --primary-foreground: 226 36% 12%;
+    --secondary: 30 58% 55%;
+    --secondary-foreground: 226 36% 12%;
+    --muted: 226 22% 18%;
+    --muted-foreground: 222 12% 68%;
+    --accent: 30 67% 59%;
+    --accent-foreground: 226 36% 12%;
+    --destructive: 3 58% 54%;
     --destructive-foreground: 0 0% 100%;
-    --success: 152 46% 42%;
+    --success: 159 40% 44%;
     --success-foreground: 0 0% 100%;
   }
 
@@ -52,58 +52,62 @@
     @apply border-border;
   }
 
+  html {
+    font-size: 16px;
+  }
+
   html,
   body {
     overflow-x: hidden;
     @apply bg-background text-foreground font-sans antialiased;
-    font-size: 15px;
+    line-height: 1.5;
   }
 
   .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    letter-spacing: -0.02em;
+    font-family: 'Literata', Georgia, Cambria, serif;
+    letter-spacing: -0.015em;
+    font-weight: 600;
   }
 }
 
-/* Solid institutional left panel for login */
+/* Signature Dark Blue (#1E2640) panel surface for Login & sidebars */
 .sahavia-blueprint {
-  background-color: #171c26;
-  background-image: linear-gradient(180deg, #1b212e 0%, #141923 100%);
+  background-color: #1e2640;
+  background-image: linear-gradient(165deg, #222b49 0%, #181f35 100%);
 }
 
-/* Clean gold divider underline */
+/* Soft Desert Sun rule */
 .gold-rule {
-  height: 2px;
-  width: 36px;
-  background-color: #c58b16;
+  height: 3px;
+  width: 42px;
+  background-color: #dc9750;
   border-radius: 999px;
 }
 
-/* Clean Demo indicator pill */
+/* Calm readable demo indicator */
 .stamp-demo {
-  font-family: 'Source Sans 3', system-ui, sans-serif;
-  letter-spacing: 0.04em;
+  font-family: 'Lato', system-ui, sans-serif;
+  letter-spacing: 0.03em;
   font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid #f0c2be;
-  background: #fef3f2;
-  color: #b42318;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #e7ccb0;
+  background: #fcf5ec;
+  color: #975e24;
 }
 .dark .stamp-demo {
-  border-color: rgba(244, 130, 122, 0.35);
-  background: rgba(180, 35, 24, 0.22);
-  color: #fca5a5;
+  border-color: rgba(220, 151, 80, 0.4);
+  background: rgba(220, 151, 80, 0.16);
+  color: #f0bc84;
 }
 
-/* Tabular figures for tables & numbers */
+/* Tabular figures for crisp tables & rupee amounts */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle active indicator on dark UMS sidebar */
+/* Desert Sun left indicator bar on Dark Blue active sidebar link */
 .rail-link-active {
   position: relative;
 }
@@ -111,26 +115,26 @@
   content: '';
   position: absolute;
   left: 0;
-  top: 6px;
-  bottom: 6px;
+  top: 7px;
+  bottom: 7px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #c58b16;
+  background: #dc9750;
 }
 
-/* Crisp flat hover border */
+/* Gentle tactile card hover */
 .card-tactile {
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 .card-tactile:hover {
-  border-color: #c4cbd6;
-  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06);
+  border-color: #d6c3ac;
+  box-shadow: 0 4px 12px rgba(30, 38, 64, 0.07);
 }
 .dark .card-tactile:hover {
-  border-color: #3e4759;
+  border-color: rgba(220, 151, 80, 0.45);
 }
 
-/* Gentle page entrance */
+/* Soft page entrance */
 @keyframes ledger-in {
   from {
     opacity: 0;
@@ -142,11 +146,11 @@
   }
 }
 .reveal-up {
-  animation: ledger-in 200ms ease-out both;
+  animation: ledger-in 220ms ease-out both;
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); opacity: 0.7; }
+  0% { transform: scale(0.95); opacity: 0.65; }
   75%, 100% { transform: scale(2); opacity: 0; }
 }
 .pulse-ring::after {
@@ -195,16 +199,15 @@
   transform-style: preserve-3d;
 }
 
-/* Subtle clean scrollbar inside mobile preview frame */
 .mobile-scroll::-webkit-scrollbar {
   width: 3px;
 }
 .mobile-scroll::-webkit-scrollbar-thumb {
-  background: rgba(30, 36, 48, 0.16);
+  background: rgba(30, 38, 64, 0.16);
   border-radius: 999px;
 }
 
-/* Clean subtle scrollbars */
+/* Clean scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -213,14 +216,13 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(30, 36, 48, 0.18);
+  background: rgba(30, 38, 64, 0.16);
   border-radius: 999px;
 }
 .dark ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.18);
 }
 
-/* Print stylesheets for Report Cards, Fee Receipts, ID Cards */
 @media print {
   body {
     background: #fff !important;

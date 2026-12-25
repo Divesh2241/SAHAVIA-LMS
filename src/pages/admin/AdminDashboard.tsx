@@ -156,7 +156,7 @@ export const AdminDashboard: React.FC = () => {
     });
   }, [state.batches, state.syllabus, state.exams, state.examMarks, state.students]);
 
-  const barColors = ['#1E2430', '#344054', '#7A1648', '#C58B16', '#1B6B46', '#475467', '#981F5B', '#A3700B'];
+  const barColors = ['#1E2640', '#2E3A5E', '#DC9750', '#8C4A3A', '#2B6E57', '#4D5C82', '#BF7C36', '#A35A48'];
 
   return (
     <div className="space-y-6">
@@ -279,8 +279,8 @@ export const AdminDashboard: React.FC = () => {
                   cursor={{ fill: 'rgba(30, 36, 48, 0.045)', radius: 4 }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} iconType="square" iconSize={9} />
-                <Bar dataKey="collected" name="Collected" fill="#1E2430" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                <Bar dataKey="pending" name="Pending" fill="#C58B16" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="collected" name="Collected" fill="#1E2640" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="pending" name="Pending" fill="#DC9750" radius={[4, 4, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -299,8 +299,8 @@ export const AdminDashboard: React.FC = () => {
               <AreaChart data={attTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="attFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1B6B46" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#1B6B46" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#2B6E57" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#2B6E57" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -318,7 +318,7 @@ export const AdminDashboard: React.FC = () => {
                   content={<LedgerTooltip format="pct" />}
                   cursor={{ stroke: '#98A2B3', strokeWidth: 1, strokeDasharray: '3 3' }}
                 />
-                <Area type="monotone" dataKey="attendance" name="Attendance" stroke="#1B6B46" strokeWidth={2.2} fill="url(#attFill)" activeDot={{ r: 4, fill: '#1B6B46', stroke: '#fff', strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="attendance" name="Attendance" stroke="#2B6E57" strokeWidth={2.2} fill="url(#attFill)" activeDot={{ r: 4, fill: '#2B6E57', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -366,8 +366,8 @@ export const AdminDashboard: React.FC = () => {
               <AreaChart data={enrollmentTrend} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="enrFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#7A1648" stopOpacity={0.18} />
-                    <stop offset="95%" stopColor="#7A1648" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#DC9750" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#DC9750" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -377,7 +377,7 @@ export const AdminDashboard: React.FC = () => {
                   content={<LedgerTooltip format="count" />}
                   cursor={{ stroke: '#98A2B3', strokeWidth: 1, strokeDasharray: '3 3' }}
                 />
-                <Area type="monotone" dataKey="students" name="Students" stroke="#7A1648" strokeWidth={2.2} fill="url(#enrFill)" activeDot={{ r: 4, fill: '#7A1648', stroke: '#fff', strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="students" name="Students" stroke="#DC9750" strokeWidth={2.2} fill="url(#enrFill)" activeDot={{ r: 4, fill: '#DC9750', stroke: '#fff', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>

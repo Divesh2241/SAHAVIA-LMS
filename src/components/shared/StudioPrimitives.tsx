@@ -10,7 +10,7 @@ export const SahaviaMark: React.FC<{ className?: string }> = ({ className }) => 
     aria-hidden="true"
   >
     <rect x="1.5" y="1.5" width="17" height="17" rx="3" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M13 6.5H8.5C7.4 6.5 6.5 7.2 6.5 8.1C6.5 9.1 7.4 9.7 8.5 9.9L11.5 10.3C12.6 10.5 13.5 11.1 13.5 12.1C13.5 13 12.6 13.7 11.5 13.7H7" stroke="#C58B16" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M13 6.5H8.5C7.4 6.5 6.5 7.2 6.5 8.1C6.5 9.1 7.4 9.7 8.5 9.9L11.5 10.3C12.6 10.5 13.5 11.1 13.5 12.1C13.5 13 12.6 13.7 11.5 13.7H7" stroke="#DC9750" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 );
 
@@ -130,7 +130,7 @@ export const AttendanceRing: React.FC<{ percent: number; size?: number; strokeWi
   const r = 40;
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
-  const stroke = clamped >= 85 ? '#1B6B46' : clamped >= 75 ? '#C58B16' : '#B42318';
+  const stroke = clamped >= 85 ? '#2B6E57' : clamped >= 75 ? '#DC9750' : '#A93A35';
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">

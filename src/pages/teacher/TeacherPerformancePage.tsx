@@ -55,8 +55,8 @@ export const TeacherPerformancePage: React.FC = () => {
                 content={<LedgerTooltip format="pct" />}
                 cursor={{ fill: 'rgba(30, 36, 48, 0.045)' }}
               />
-              <Bar dataKey="score" name="Avg Marks" fill="#1E2430" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="attendance" name="Attendance" fill="#C58B16" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="score" name="Avg Marks" fill="#1E2640" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="attendance" name="Attendance" fill="#DC9750" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

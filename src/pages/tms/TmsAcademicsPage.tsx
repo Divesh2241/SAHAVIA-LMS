@@ -185,7 +185,7 @@ export const TmsAcademicsPage: React.FC = () => {
         subtitle="Demo preview — real video stream / Meet link connects on Go-Live"
         footer={<Button onClick={() => setWatching(null)}>Close</Button>}
       >
-        <div className="rounded-lg bg-[#171C26] text-white p-10 text-center space-y-2">
+        <div className="rounded-lg bg-[#1E2640] text-white p-10 text-center space-y-2">
           <Play className="h-10 w-10 text-gold mx-auto" />
           <div className="font-display text-lg font-bold">{watching?.kind === 'live' ? 'Live Class Room (Preview)' : 'Recorded Backup Lecture (Sample)'}</div>
           <p className="text-xs text-slate-300 max-w-md mx-auto">{watching?.description}</p>

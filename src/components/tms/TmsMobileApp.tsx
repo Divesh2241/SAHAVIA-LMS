@@ -95,9 +95,9 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
   });
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#F5F6F8] text-[#1B212D] overflow-hidden select-none sm:select-auto">
+    <div className="flex flex-col h-full w-full bg-[#F7F6F3] text-[#1B212D] overflow-hidden select-none sm:select-auto">
       {/* Native Status Bar */}
-      <div className="h-7 px-5 bg-[#171C26] text-white flex items-center justify-between text-[11px] font-semibold shrink-0">
+      <div className="h-7 px-5 bg-[#1E2640] text-white flex items-center justify-between text-[11px] font-semibold shrink-0">
         <span>{istTime}</span>
         <div className="flex items-center gap-1.5 text-[10px]">
           <Wifi className="h-3 w-3" />
@@ -109,7 +109,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
       </div>
 
       {/* App Header */}
-      <div className="px-4 py-2.5 bg-[#171C26] text-white border-b-2 border-[#C58B16] shrink-0 space-y-2">
+      <div className="px-4 py-2.5 bg-[#1E2640] text-white border-b-2 border-[#DC9750] shrink-0 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <img src="/bs-academy-logo.png" alt="B.S. Academy" className="h-7 w-7 rounded-full bg-white p-0.5 shrink-0" />
@@ -136,7 +136,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
               }}
               className={cn(
                 'py-1 rounded text-[10px] font-semibold capitalize transition-colors',
-                role === r ? 'bg-[#C58B16] text-[#12151D]' : 'text-slate-200 hover:bg-white/10'
+                role === r ? 'bg-[#DC9750] text-[#1E2640]' : 'text-slate-200 hover:bg-white/10'
               )}
             >
               {r}
@@ -150,8 +150,8 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
         {/* ==================== HOME ==================== */}
         {activeTab === 'home' && (
           <>
-            <div className="rounded-lg bg-[#1E2430] text-white p-3.5">
-              <div className="text-[10px] uppercase tracking-wider text-[#DAA12E] font-semibold">
+            <div className="rounded-lg bg-[#1E2640] text-white p-3.5">
+              <div className="text-[10px] uppercase tracking-wider text-[#DC9750] font-semibold">
                 {role === 'admin' ? 'Owner View' : role === 'teacher' ? 'Teacher View' : role === 'student' ? 'Student View' : 'Parent View'}
               </div>
               <div className="text-base font-bold mt-0.5">
@@ -169,26 +169,26 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                 <div className="grid grid-cols-2 gap-2">
                   <button onClick={() => setTab('attendance')} className="bg-white border border-slate-200 rounded-lg p-3 text-left">
                     <div className="text-[10px] text-slate-500 font-medium">Present Today</div>
-                    <div className="text-xl font-bold text-[#1B6B46] mt-0.5 tabular-nums">{presentToday}/100</div>
+                    <div className="text-xl font-bold text-[#2B6E57] mt-0.5 tabular-nums">{presentToday}/100</div>
                     <div className="text-[10px] text-slate-500">{absentees.length} absent</div>
                   </button>
                   <button onClick={() => setTab('fees')} className="bg-white border border-slate-200 rounded-lg p-3 text-left">
                     <div className="text-[10px] text-slate-500 font-medium">Fees Aayi</div>
-                    <div className="text-lg font-bold text-[#1E2430] mt-0.5 tabular-nums">{formatINR(feesCollected)}</div>
-                    <div className="text-[10px] text-[#B42318]">Due {formatINR(feesExpected - feesCollected)}</div>
+                    <div className="text-lg font-bold text-[#1E2640] mt-0.5 tabular-nums">{formatINR(feesCollected)}</div>
+                    <div className="text-[10px] text-[#A93A35]">Due {formatINR(feesExpected - feesCollected)}</div>
                   </button>
                 </div>
 
                 {/* Top Absentee Calendar Strip */}
                 <div className="bg-white border border-red-200 rounded-lg p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#B42318] flex items-center gap-1">
+                    <span className="text-xs font-bold text-[#A93A35] flex items-center gap-1">
                       <AlertTriangle className="h-3.5 w-3.5" /> Absentees ({absentees.length})
                     </span>
                     {absentees.length > 0 && (
                       <button
                         onClick={() => shareAbsenteesWithParents(date, absentees.map((x) => x.stu.id))}
-                        className="text-[10px] font-semibold px-2 py-1 rounded bg-[#B42318] text-white inline-flex items-center gap-1"
+                        className="text-[10px] font-semibold px-2 py-1 rounded bg-[#A93A35] text-white inline-flex items-center gap-1"
                       >
                         <Share2 className="h-2.5 w-2.5" /> Share All
                       </button>
@@ -204,12 +204,12 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                           onClick={() => setDate(d.date)}
                           className={cn(
                             'py-1.5 rounded border text-center',
-                            active ? 'bg-[#1E2430] text-white border-[#1E2430]' : 'bg-slate-50 border-slate-200'
+                            active ? 'bg-[#1E2640] text-white border-[#1E2640]' : 'bg-slate-50 border-slate-200'
                           )}
                         >
                           <div className="text-[9px] opacity-75">{d.label}</div>
                           <div className="text-xs font-bold leading-none mt-0.5">{d.day}</div>
-                          <div className={cn('text-[9px] font-semibold mt-0.5', active ? 'text-[#DAA12E]' : 'text-[#B42318]')}>{cnt}</div>
+                          <div className={cn('text-[9px] font-semibold mt-0.5', active ? 'text-[#DC9750]' : 'text-[#A93A35]')}>{cnt}</div>
                         </button>
                       );
                     })}
@@ -219,11 +219,11 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                       <div key={stu.id} className="flex items-center justify-between text-[11px] bg-red-50/70 rounded px-2.5 py-1.5 border border-red-100">
                         <span className="font-medium truncate">{stu.fullName}</span>
                         {entry.sharedWithParent ? (
-                          <span className="text-[10px] text-[#1B6B46] font-semibold shrink-0">✓ Shared</span>
+                          <span className="text-[10px] text-[#2B6E57] font-semibold shrink-0">✓ Shared</span>
                         ) : (
                           <button
                             onClick={() => shareAbsenteesWithParents(date, [stu.id])}
-                            className="text-[10px] text-[#B42318] font-bold shrink-0"
+                            className="text-[10px] text-[#A93A35] font-bold shrink-0"
                           >
                             Share →
                           </button>
@@ -240,12 +240,12 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-white border border-slate-200 rounded-lg p-3">
                     <div className="text-[10px] text-slate-500">Arrival Time</div>
-                    <div className="text-sm font-bold text-[#1B6B46] mt-0.5">{myToday?.arrivalTime || 'Absent / Pending'}</div>
+                    <div className="text-sm font-bold text-[#2B6E57] mt-0.5">{myToday?.arrivalTime || 'Absent / Pending'}</div>
                     <div className="text-[10px] text-slate-500 capitalize">Status: {myToday?.status || '—'}</div>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-lg p-3">
                     <div className="text-[10px] text-slate-500">Fees Aayi?</div>
-                    <div className={cn('text-sm font-bold mt-0.5', student.feeStatus === 'paid' ? 'text-[#1B6B46]' : 'text-[#B42318]')}>
+                    <div className={cn('text-sm font-bold mt-0.5', student.feeStatus === 'paid' ? 'text-[#2B6E57]' : 'text-[#A93A35]')}>
                       {student.feeStatus === 'paid' ? '✓ Paid' : formatINR(student.monthlyFee - student.feePaid)}
                     </div>
                     <div className="text-[10px] text-slate-500 capitalize">{student.feeStatus}</div>
@@ -269,7 +269,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   ))}
                   {role === 'parent' && state.alerts.filter((a) => a.studentId === student.id).slice(0, 2).map((a) => (
                     <div key={a.id} className="text-[11px] bg-red-50/60 border border-red-100 rounded p-2">
-                      <div className="font-semibold text-[#B42318] capitalize">{a.type} Alert · {a.channel}</div>
+                      <div className="font-semibold text-[#A93A35] capitalize">{a.type} Alert · {a.channel}</div>
                       <div className="text-slate-700 mt-0.5">{a.message}</div>
                     </div>
                   ))}
@@ -289,7 +289,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   onClick={() => setBatchFilter(b.id)}
                   className={cn(
                     'px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 border',
-                    batchFilter === b.id ? 'bg-[#1E2430] text-white border-[#1E2430]' : 'bg-white text-slate-600 border-slate-200'
+                    batchFilter === b.id ? 'bg-[#1E2640] text-white border-[#1E2640]' : 'bg-white text-slate-600 border-slate-200'
                   )}
                 >
                   {b.code}
@@ -313,7 +313,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                       </div>
                       <span className={cn(
                         'text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0',
-                        stu.feeStatus === 'paid' ? 'bg-emerald-50 text-[#1B6B46]' : 'bg-amber-50 text-amber-800'
+                        stu.feeStatus === 'paid' ? 'bg-emerald-50 text-[#2B6E57]' : 'bg-amber-50 text-amber-800'
                       )}>
                         {stu.feeStatus === 'paid' ? 'Fees Aayi' : `Due ${formatINR(stu.monthlyFee - stu.feePaid)}`}
                       </span>
@@ -327,11 +327,11 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                             'py-1 rounded text-[10px] font-semibold capitalize border',
                             cur === st
                               ? st === 'present'
-                                ? 'bg-[#1B6B46] text-white border-[#1B6B46]'
+                                ? 'bg-[#2B6E57] text-white border-[#2B6E57]'
                                 : st === 'absent'
-                                  ? 'bg-[#B42318] text-white border-[#B42318]'
+                                  ? 'bg-[#A93A35] text-white border-[#A93A35]'
                                   : st === 'late'
-                                    ? 'bg-[#A3700B] text-white border-[#A3700B]'
+                                    ? 'bg-[#BF7C36] text-white border-[#BF7C36]'
                                     : 'bg-[#344054] text-white border-[#344054]'
                               : 'bg-slate-50 text-slate-600 border-slate-200'
                           )}
@@ -363,7 +363,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                     </div>
                     <span className={cn(
                       'text-[10px] font-bold px-2 py-0.5 rounded',
-                      stu.feeStatus === 'paid' ? 'bg-emerald-50 text-[#1B6B46]' : 'bg-red-50 text-[#B42318]'
+                      stu.feeStatus === 'paid' ? 'bg-emerald-50 text-[#2B6E57]' : 'bg-red-50 text-[#A93A35]'
                     )}>
                       {stu.feeStatus === 'paid' ? '✓ Paid' : formatINR(bal)}
                     </span>
@@ -375,12 +375,12 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                           onClick={() => sendFeeReminder(stu.id)}
                           className="flex-1 py-1.5 rounded border border-slate-200 text-[11px] font-semibold inline-flex items-center justify-center gap-1 hover:bg-slate-50"
                         >
-                          <BellRing className="h-3 w-3 text-[#C58B16]" /> Remind
+                          <BellRing className="h-3 w-3 text-[#DC9750]" /> Remind
                         </button>
                       )}
                       <button
                         onClick={() => recordFeePayment(stu.id, bal, role === 'parent' ? 'UPI (Demo)' : 'Cash')}
-                        className="flex-1 py-1.5 rounded bg-[#1B6B46] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
+                        className="flex-1 py-1.5 rounded bg-[#2B6E57] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1"
                       >
                         <CheckCircle2 className="h-3 w-3" /> {role === 'parent' ? 'Pay Demo' : 'Mark Paid'}
                       </button>
@@ -404,11 +404,11 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   <div className="text-slate-500">{hw.subject} · Due {hw.dueDate}</div>
                   {role === 'student' && (
                     sub?.submitted ? (
-                      <span className="inline-block text-[10px] font-semibold text-[#1B6B46]">✓ Submitted</span>
+                      <span className="inline-block text-[10px] font-semibold text-[#2B6E57]">✓ Submitted</span>
                     ) : (
                       <button
                         onClick={() => submitHomework(hw.id, student.id, 'Submitted via Mobile App')}
-                        className="px-2.5 py-1 rounded bg-[#1E2430] text-white text-[10px] font-semibold"
+                        className="px-2.5 py-1 rounded bg-[#1E2640] text-white text-[10px] font-semibold"
                       >
                         Mark Submitted
                       </button>
@@ -431,7 +431,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   {score !== undefined && (
                     <div className="text-right">
                       <div className="font-bold">{score}/{r.maxMarks}</div>
-                      <div className="text-[10px] text-[#1B6B46] font-semibold">{computeGrade(pct).grade}</div>
+                      <div className="text-[10px] text-[#2B6E57] font-semibold">{computeGrade(pct).grade}</div>
                     </div>
                   )}
                 </div>
@@ -447,7 +447,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                 </div>
                 <button
                   onClick={() => toast.success(`Opening demo ${m.kind}: ${m.title}`)}
-                  className="px-2.5 py-1 rounded bg-[#7A1648] text-white text-[10px] font-semibold inline-flex items-center gap-1 shrink-0"
+                  className="px-2.5 py-1 rounded bg-[#1E2640] text-white text-[10px] font-semibold inline-flex items-center gap-1 shrink-0"
                 >
                   <Play className="h-2.5 w-2.5" /> Open
                 </button>
@@ -473,7 +473,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   value={leaveReason}
                   onChange={(e) => setLeaveReason(e.target.value)}
                   placeholder="Write leave reason..."
-                  className="w-full rounded border border-slate-200 p-2 text-xs min-h-[60px] focus:outline-none focus:ring-1 focus:ring-[#1E2430]"
+                  className="w-full rounded border border-slate-200 p-2 text-xs min-h-[60px] focus:outline-none focus:ring-1 focus:ring-[#1E2640]"
                 />
                 <button
                   onClick={() => {
@@ -481,7 +481,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                     submitParentLeave({ studentId: student.id, fromDate: TMS_TODAY, toDate: TMS_TODAY, reason: leaveReason.trim() });
                     setLeaveReason('');
                   }}
-                  className="w-full py-2 rounded bg-[#1E2430] text-white text-xs font-semibold"
+                  className="w-full py-2 rounded bg-[#1E2640] text-white text-xs font-semibold"
                 >
                   Submit Leave Request
                 </button>
@@ -499,10 +499,10 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                   <div className="text-[11px] text-slate-600">{l.reason}</div>
                   {l.status === 'pending' && (
                     <div className="flex gap-1.5">
-                      <button onClick={() => reviewLeave(l.id, true)} className="flex-1 py-1 rounded bg-[#1B6B46] text-white text-[10px] font-semibold inline-flex items-center justify-center gap-1">
+                      <button onClick={() => reviewLeave(l.id, true)} className="flex-1 py-1 rounded bg-[#2B6E57] text-white text-[10px] font-semibold inline-flex items-center justify-center gap-1">
                         <CheckCircle2 className="h-3 w-3" /> Approve
                       </button>
-                      <button onClick={() => reviewLeave(l.id, false)} className="flex-1 py-1 rounded border border-slate-200 text-[#B42318] text-[10px] font-semibold inline-flex items-center justify-center gap-1">
+                      <button onClick={() => reviewLeave(l.id, false)} className="flex-1 py-1 rounded border border-slate-200 text-[#A93A35] text-[10px] font-semibold inline-flex items-center justify-center gap-1">
                         <XCircle className="h-3 w-3" /> Reject
                       </button>
                     </div>
@@ -533,7 +533,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
               onClick={() => setTab(t.key)}
               className={cn(
                 'flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors',
-                active ? 'text-[#7A1648]' : 'text-slate-400 hover:text-slate-600'
+                active ? 'text-[#1E2640]' : 'text-slate-400 hover:text-slate-600'
               )}
             >
               <Icon className={cn('h-4 w-4', active && 'stroke-[2.5]')} />

@@ -72,7 +72,7 @@ export const TmsShell: React.FC = () => {
   const userInfo = ROLE_LABELS[state.activeRole];
 
   const sidebar = (isMobile = false) => (
-    <div className="flex flex-col h-full bg-[#171C26] text-slate-200 border-r border-white/10">
+    <div className="flex flex-col h-full bg-[#1E2640] text-slate-200 border-r border-white/10">
       <div className="h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <BrandLogo size="sm" inverted subtitle="TMS · Classes 11–12" />
         {isMobile && (
@@ -205,7 +205,7 @@ export const TmsShell: React.FC = () => {
                 setFullScreenMobile(false);
                 setPhonePreviewOpen(true);
               }}
-              className="h-8 px-2.5 rounded-md bg-[#7A1648] hover:bg-[#5F1038] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-subtle transition-colors"
+              className="h-8 px-3 rounded-md bg-[#DC9750] hover:bg-[#BF7C36] text-[#1E2640] text-xs font-bold inline-flex items-center gap-1.5 shadow-subtle transition-colors"
               title="Open animated interactive Mobile App View"
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ export const TmsShell: React.FC = () => {
               className="hidden sm:flex items-center gap-2 mb-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-full px-3 py-1.5 text-xs text-white"
               onClick={(e) => e.stopPropagation()}
             >
-              <span className="font-semibold text-[#DAA12E]">Live Mobile App Preview</span>
+              <span className="font-semibold text-[#DC9750]">Live Mobile App Preview</span>
               <span className="opacity-40">|</span>
               <button
                 onClick={() => setSpinKey((k) => k + 1)}
