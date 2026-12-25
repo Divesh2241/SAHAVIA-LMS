@@ -348,6 +348,13 @@ export const AppShell: React.FC = () => {
             <span className="hidden md:inline-flex items-center stamp-demo">
               Demo Mode
             </span>
+            <button
+              onClick={() => navigate('/tms')}
+              className="hidden md:inline-flex h-7 px-2.5 rounded-md border border-gold/50 bg-gold-50 hover:bg-gold-100 text-gold-700 text-xs font-semibold items-center transition-colors"
+              title="Open Tuition Mode (TMS) — 100 students, Classes 11–12"
+            >
+              Switch to TMS
+            </button>
             <LiveIstClock className="hidden xl:inline-flex border-l border-border pl-2.5" />
           </div>
 

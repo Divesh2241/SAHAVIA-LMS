@@ -5,6 +5,15 @@ import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { useApp } from '@/store/AppContext';
 
+// TMS (Tuition Management System — 100 students, Classes 11–12)
+import { TmsShell } from '@/components/tms/TmsShell';
+import { TmsDashboardPage } from '@/pages/tms/TmsDashboardPage';
+import { TmsAttendancePage } from '@/pages/tms/TmsAttendancePage';
+import { TmsFeesPage } from '@/pages/tms/TmsFeesPage';
+import { TmsStudentsPage } from '@/pages/tms/TmsStudentsPage';
+import { TmsAcademicsPage } from '@/pages/tms/TmsAcademicsPage';
+import { TmsNoticesLeavePage } from '@/pages/tms/TmsNoticesLeavePage';
+
 // Admin pages
 import { AdminDashboard } from '@/pages/admin/AdminDashboard';
 import { StudentsPage } from '@/pages/admin/StudentsPage';
@@ -62,7 +71,17 @@ export const App: React.FC = () => {
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<LoginPage />} />
 
-      {/* ADMIN PORTAL */}
+      {/* TMS — TUITION MANAGEMENT SYSTEM (B.S. Academy Recommended: 100 Students, Classes 11–12) */}
+      <Route path="/tms" element={<TmsShell />}>
+        <Route index element={<TmsDashboardPage />} />
+        <Route path="attendance" element={<TmsAttendancePage />} />
+        <Route path="fees" element={<TmsFeesPage />} />
+        <Route path="students" element={<TmsStudentsPage />} />
+        <Route path="academics" element={<TmsAcademicsPage />} />
+        <Route path="notices" element={<TmsNoticesLeavePage />} />
+      </Route>
+
+      {/* ADMIN PORTAL (UMS / SMS) */}
       <Route element={<ProtectedRoute allowed={['admin']} />}>
         <Route path="/admin" element={<AppShell />}>
           <Route index element={<AdminDashboard />} />

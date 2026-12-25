@@ -18,6 +18,7 @@ import { LiveIstClock, SahaviaMark } from '@/components/shared/StudioPrimitives'
 import { Badge, Button, Input, Label, Select, Tabs } from '@/components/ui';
 import { DEMO_ACCOUNTS } from '@/data/seed';
 import { useApp } from '@/store/AppContext';
+import { useTms } from '@/store/TmsContext';
 import { UserRole } from '@/types/domain';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -54,8 +55,10 @@ const ROLE_META: Record<
 
 export const LoginPage: React.FC = () => {
   const { state, loginAsRole, loginByEmail, registerDemoAccount } = useApp();
+  const { setRole: setTmsRole } = useTms();
   const navigate = useNavigate();
 
+  const [edition, setEdition] = useState<'tms' | 'ums' | 'sms' | 'cms'>('tms');
   const [mode, setMode] = useState<'signin' | 'register'>('signin');
   const [selectedRole, setSelectedRole] = useState<UserRole>('admin');
   const [email, setEmail] = useState<string>(DEMO_ACCOUNTS.admin.email);
@@ -90,9 +93,18 @@ export const LoginPage: React.FC = () => {
   const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    if (edition === 'cms') {
+      toast.info('CMS (Multi-Branch Coaching Chain) is on the Sahavia roadmap.');
+      return;
+    }
     const res = loginByEmail(email, password);
     if (!res.ok || !res.role) {
       setErrorMsg(res.error || 'Unable to sign in.');
+      return;
+    }
+    if (edition === 'tms') {
+      setTmsRole(res.role);
+      navigate('/tms');
       return;
     }
     navigate(`/${res.role}`);
@@ -114,11 +126,25 @@ export const LoginPage: React.FC = () => {
       setErrorMsg(res.error || 'Registration failed.');
       return;
     }
+    if (edition === 'tms') {
+      setTmsRole(regRole);
+      navigate('/tms');
+      return;
+    }
     navigate(`/${regRole}`);
   };
 
   const quickEnter = (role: UserRole) => {
+    if (edition === 'cms') {
+      toast.info('CMS is planned — launch TMS, UMS, or SMS to explore live.');
+      return;
+    }
     loginAsRole(role);
+    if (edition === 'tms') {
+      setTmsRole(role);
+      navigate('/tms');
+      return;
+    }
     navigate(`/${role}`);
   };
 
@@ -203,6 +229,51 @@ export const LoginPage: React.FC = () => {
       {/* Right Sign-In & Register Panel */}
       <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-lg space-y-5 reveal-up">
+          {/* 4-Option Sahavia Suite Picker */}
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-muted-foreground">Choose Sahavia Product Edition</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { key: 'tms' as const, code: 'TMS', label: 'Tuition Mode', sub: '100 stu · 11–12', tag: 'B.S. Academy' },
+                { key: 'ums' as const, code: 'UMS', label: 'University', sub: 'Full 16 modules', tag: 'Live' },
+                { key: 'sms' as const, code: 'SMS', label: 'School ERP', sub: 'K–12 campus', tag: 'Live' },
+                { key: 'cms' as const, code: 'CMS', label: 'Multi-Branch', sub: 'Chains & HQ', tag: 'Planned' },
+              ].map((ed) => {
+                const active = edition === ed.key;
+                return (
+                  <button
+                    key={ed.key}
+                    type="button"
+                    onClick={() => setEdition(ed.key)}
+                    className={cn(
+                      'p-2.5 rounded-md border text-left transition-colors',
+                      active
+                        ? 'border-navy bg-navy text-white dark:border-gold dark:bg-gold dark:text-navy-950'
+                        : 'border-border bg-surface hover:bg-surface-muted text-foreground'
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-display font-bold text-sm">{ed.code}</span>
+                      <span className={cn(
+                        'text-[9px] font-semibold px-1.5 py-0.5 rounded',
+                        active ? 'bg-gold text-navy-950 dark:bg-navy dark:text-white' : ed.key === 'cms' ? 'bg-surface-muted text-muted-foreground' : 'bg-verdigris-50 text-verdigris'
+                      )}>
+                        {ed.tag}
+                      </span>
+                    </div>
+                    <div className="text-[11px] font-medium mt-1 leading-tight">{ed.label}</div>
+                    <div className={cn('text-[10px]', active ? 'text-white/75 dark:text-navy-950/75' : 'text-muted-foreground')}>{ed.sub}</div>
+                  </button>
+                );
+              })}
+            </div>
+            {edition === 'cms' && (
+              <div className="rounded-md border border-border bg-surface-muted/70 px-3 py-2 text-xs text-muted-foreground">
+                <strong>CMS (Coaching Chain Multi-Branch)</strong> is on the Sahavia roadmap for multi-centre franchises. Select <strong>TMS</strong>, <strong>UMS</strong>, or <strong>SMS</strong> to enter a live working portal.
+              </div>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy uppercase tracking-wide mb-1">
