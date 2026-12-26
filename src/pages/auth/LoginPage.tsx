@@ -5,12 +5,14 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
   GraduationCap,
   ShieldCheck,
   UserCheck,
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
+import { InstallAppModal } from '@/components/shared/InstallAppModal';
 import { SahaviaMark } from '@/components/shared/StudioPrimitives';
 import { Button, Input, Label, Select } from '@/components/ui';
 import { DEMO_ACCOUNTS } from '@/data/seed';
@@ -57,6 +59,7 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState<string>(DEMO_ACCOUNTS.admin.passwordLabel);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showCreds, setShowCreds] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const [copiedRole, setCopiedRole] = useState<string | null>(null);
 
   // Register fields
@@ -203,8 +206,8 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Quiet collapsible credentials drawer (zero visual noise) */}
-            <div className="pt-2 max-w-md">
+            {/* Quiet collapsible credentials drawer & Android Demo App link */}
+            <div className="pt-2 max-w-md flex flex-wrap items-center gap-x-5 gap-y-2">
               <button
                 type="button"
                 onClick={() => setShowCreds((v) => !v)}
@@ -213,6 +216,16 @@ export const LoginPage: React.FC = () => {
                 <span>{showCreds ? 'Hide demo credentials' : 'View demo emails & password'}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
+              <button
+                type="button"
+                onClick={() => setInstallOpen(true)}
+                className="text-[12px] font-medium text-white/80 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5 text-[#D98C60]" />
+                <span>Download Android Demo App</span>
+              </button>
+            </div>
+            <div className="max-w-md">
 
               {showCreds && (
                 <div className="mt-3 border border-white/15 bg-black/30 rounded-[3px] divide-y divide-white/10 text-[12px]">
@@ -436,6 +449,7 @@ export const LoginPage: React.FC = () => {
           </div>
         </section>
       </div>
+      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} />
     </div>
   );
 };

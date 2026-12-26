@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarCheck,
   CalendarDays,
+  Download,
   Home,
   IndianRupee,
   LogOut,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
+import { InstallAppModal } from '@/components/shared/InstallAppModal';
 import { useTms } from '@/store/TmsContext';
 import { TmsRole } from '@/data/tmsSeed';
 import { cn, getInitials } from '@/lib/utils';
@@ -72,6 +74,7 @@ export const TmsShell: React.FC = () => {
   const [phonePreviewOpen, setPhonePreviewOpen] = useState(false);
   const [spinKey, setSpinKey] = useState(0);
   const [fullScreenMobile, setFullScreenMobile] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
 
   const navItems = TMS_NAV[state.activeRole];
   const userInfo = ROLE_LABELS[state.activeRole];
@@ -116,7 +119,14 @@ export const TmsShell: React.FC = () => {
       </nav>
 
       {/* Secondary mode & reset actions quietly in footer */}
-      <div className="p-4 border-t border-white/10 space-y-3 shrink-0">
+      <div className="p-4 border-t border-white/10 space-y-2.5 shrink-0">
+        <button
+          onClick={() => setInstallOpen(true)}
+          className="w-full h-8 px-2.5 rounded-[3px] bg-copper hover:bg-copper-600 text-[11.5px] font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span>Install Android Demo</span>
+        </button>
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate('/login')}
@@ -247,6 +257,9 @@ export const TmsShell: React.FC = () => {
               <button onClick={() => setFullScreenMobile(true)} className="px-2 py-0.5 rounded-[2px] hover:bg-white/10">
                 Full Screen
               </button>
+              <button onClick={() => setInstallOpen(true)} className="px-2 py-0.5 rounded-[2px] text-[#D98C60] hover:bg-white/10 inline-flex items-center gap-1">
+                <Download className="h-3 w-3" /> Install
+              </button>
               <button onClick={() => setPhonePreviewOpen(false)} className="px-2.5 py-0.5 rounded-[2px] bg-white/15 hover:bg-white/25 font-medium">
                 Close
               </button>
@@ -272,6 +285,7 @@ export const TmsShell: React.FC = () => {
           </div>
         </div>
       )}
+      <InstallAppModal open={installOpen} onClose={() => setInstallOpen(false)} />
     </div>
   );
 };
