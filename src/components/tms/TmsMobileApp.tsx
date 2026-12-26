@@ -203,7 +203,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-6 gap-1">
+                  <div className="grid grid-cols-6 gap-1 min-w-0">
                     {TMS_CALENDAR_DAYS.map((d) => {
                       const cnt = state.attendance.filter((a) => a.date === d.date && a.status === 'absent').length;
                       const active = d.date === date;
@@ -212,7 +212,7 @@ export const TmsMobileApp: React.FC<{ onClose?: () => void }> = ({ onClose }) =>
                           key={d.date}
                           onClick={() => setDate(d.date)}
                           className={cn(
-                            'py-1.5 rounded border text-center',
+                            'py-1.5 px-0.5 rounded border text-center min-w-0',
                             active ? 'bg-[#181817] text-white border-[#181817]' : 'bg-[#F5F2EC] border-[#DFDAD0]'
                           )}
                         >

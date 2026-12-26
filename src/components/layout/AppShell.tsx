@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -33,6 +33,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { SahaviaMark } from '@/components/shared/StudioPrimitives';
 import { Button } from '@/components/ui';
 import { useApp } from '@/store/AppContext';
@@ -336,20 +337,20 @@ export const AppShell: React.FC = () => {
 
       {/* Main Column */}
       <div className={cn('min-h-screen min-w-0 flex flex-col transition-[padding] duration-200', collapsed ? 'lg:pl-[68px]' : 'lg:pl-[244px]')}>
-        {/* Clean Uncluttered Architectural Topbar */}
-        <header className="h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-4 sm:px-8 flex items-center justify-between gap-4 no-print">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Clean Uncluttered Mobile-Safe Architectural Topbar */}
+        <header className="h-14 sm:h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 no-print min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 -ml-2 rounded-[3px] hover:bg-surface-muted text-foreground"
+              className="lg:hidden p-1.5 -ml-1 rounded-[3px] hover:bg-surface-muted text-foreground shrink-0"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
 
             <button
               onClick={() => setCmdOpen(true)}
-              className="hidden sm:flex items-center gap-2.5 h-9 px-3.5 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface hover:border-ink/40 text-[13px] text-muted-foreground transition-colors w-56 md:w-72"
+              className="hidden sm:flex items-center gap-2.5 h-9 px-3.5 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface hover:border-ink/40 text-[13px] text-muted-foreground transition-colors w-52 md:w-72"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate flex-1 text-left">Search campus...</span>
@@ -357,7 +358,7 @@ export const AppShell: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <select
               aria-label="Switch UMS role"
               value={session.role}
@@ -366,7 +367,7 @@ export const AppShell: React.FC = () => {
                 loginAsRole(role);
                 navigate(`/${role}`);
               }}
-              className="h-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface px-3 text-[12.5px] font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-copper"
+              className="h-8 sm:h-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface px-2 sm:px-3 text-[12px] sm:text-[12.5px] font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-copper max-w-[100px] sm:max-w-none"
             >
               <option value="admin">Admin</option>
               <option value="teacher">Teacher</option>
@@ -374,14 +375,14 @@ export const AppShell: React.FC = () => {
               <option value="parent">Parent</option>
             </select>
 
-            <Button variant="primary" size="sm" className="h-9" onClick={() => setDemoOpen(true)}>
+            <Button variant="primary" size="sm" className="h-8 sm:h-9 px-2.5 sm:px-3.5" onClick={() => setDemoOpen(true)} aria-label="Demo Console">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Demo Console</span>
             </Button>
 
             <button
               onClick={toggleDarkMode}
-              className="h-9 w-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface hover:bg-surface-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface hover:bg-surface-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0"
               aria-label="Toggle dark mode"
             >
               {state.darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -389,7 +390,7 @@ export const AppShell: React.FC = () => {
 
             <button
               onClick={() => setNotifOpen(true)}
-              className="relative h-9 w-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface hover:bg-surface-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+              className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface hover:bg-surface-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0"
               aria-label="Open notifications"
             >
               <Bell className="h-4 w-4" />
@@ -403,8 +404,12 @@ export const AppShell: React.FC = () => {
         </header>
 
         {/* Page Body */}
-        <main key={location.pathname} className="flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-7 reveal-up">
-          <Outlet />
+        <main key={location.pathname} className="flex-1 w-full max-w-[1380px] mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 min-w-0 reveal-up">
+          <ErrorBoundary scope="ums">
+            <Suspense fallback={<div className="py-12 text-center text-[13px] text-muted-foreground">Loading...</div>}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
 

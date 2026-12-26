@@ -129,17 +129,17 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F3EFE8] text-[#181817] w-full max-w-full overflow-x-clip">
-      {/* Architectural Top Bar (inspired by clean studio headers) */}
-      <header className="h-16 px-4 sm:px-6 lg:px-10 bg-[#F3EFE8] border-b border-[#DFDAD0] flex items-center justify-between gap-4 shrink-0">
-        <BrandLogo size="sm" subtitle="Sector 7, Karnal · Haryana" />
-        <div className="flex items-center gap-3">
-          <span className="stamp-demo hidden sm:inline-flex">Sandbox Demo</span>
+      {/* Architectural Top Bar */}
+      <header className="h-14 sm:h-16 px-3.5 sm:px-6 lg:px-10 bg-[#F3EFE8] border-b border-[#DFDAD0] flex items-center justify-between gap-2 sm:gap-4 shrink-0 min-w-0">
+        <BrandLogo size="sm" subtitle="Sector 7, Karnal" />
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span className="stamp-demo hidden md:inline-flex">Sandbox Demo</span>
           <div className="inline-flex border border-[#CFC8BC] rounded-[3px] p-0.5 bg-white">
             <button
               type="button"
               onClick={() => { setMode('signin'); setErrorMsg(null); }}
               className={cn(
-                'px-3.5 py-1 text-[12px] font-medium rounded-[2px] transition-colors',
+                'px-2.5 sm:px-3.5 py-1 text-[11.5px] sm:text-[12px] font-medium rounded-[2px] transition-colors',
                 mode === 'signin' ? 'bg-[#181817] text-white' : 'text-[#5C5852] hover:text-[#181817]'
               )}
             >
@@ -149,7 +149,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={() => { setMode('register'); setErrorMsg(null); }}
               className={cn(
-                'px-3.5 py-1 text-[12px] font-medium rounded-[2px] transition-colors',
+                'px-2.5 sm:px-3.5 py-1 text-[11.5px] sm:text-[12px] font-medium rounded-[2px] transition-colors',
                 mode === 'register' ? 'bg-[#181817] text-white' : 'text-[#5C5852] hover:text-[#181817]'
               )}
             >
@@ -162,14 +162,14 @@ export const LoginPage: React.FC = () => {
       {/* Main Split Workspace */}
       <div className="flex-1 grid lg:grid-cols-12 min-w-0">
         {/* Left: Matte Obsidian Editorial Hero */}
-        <section className="lg:col-span-6 min-w-0 sahavia-obsidian text-white p-8 sm:p-10 lg:p-14 flex flex-col justify-between gap-12 border-b lg:border-b-0 lg:border-r border-[#2B2A27]">
-          <div className="space-y-6 max-w-lg my-auto">
-            <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65">
+        <section className="lg:col-span-6 min-w-0 sahavia-obsidian text-white px-5 py-8 sm:p-10 lg:p-14 flex flex-col justify-between gap-10 border-b lg:border-b-0 lg:border-r border-[#2B2A27]">
+          <div className="space-y-5 sm:space-y-6 max-w-lg my-auto min-w-0">
+            <div className="flex items-center gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65">
               <span className="eyebrow-dot" />
               <span>Campus Operating System · Karnal</span>
             </div>
 
-            <h1 className="font-display text-[42px] sm:text-[54px] font-medium leading-[1.03] tracking-[-0.038em] text-white">
+            <h1 className="font-display text-[34px] sm:text-[46px] lg:text-[54px] font-medium leading-[1.04] tracking-[-0.036em] text-white break-words">
               The system
               <br />
               behind calmer
@@ -249,8 +249,8 @@ export const LoginPage: React.FC = () => {
         </section>
 
         {/* Right: Clean, Uncluttered Portal Entry */}
-        <section className="lg:col-span-6 min-w-0 p-6 sm:p-10 lg:p-12 flex items-center justify-center bg-[#F3EFE8]">
-          <div className="w-full max-w-[460px] min-w-0 space-y-7 reveal-up">
+        <section className="lg:col-span-6 min-w-0 px-4 py-8 sm:p-10 lg:p-12 flex items-center justify-center bg-[#F3EFE8]">
+          <div className="w-full max-w-[460px] min-w-0 space-y-6 sm:space-y-7 reveal-up">
             {/* Step 1: Select Suite Mode */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[#716D66]">
@@ -266,7 +266,7 @@ export const LoginPage: React.FC = () => {
                       type="button"
                       onClick={() => setEdition(ed.key)}
                       className={cn(
-                        'p-3.5 rounded-[3px] border text-left transition-colors group',
+                        'p-2.5 sm:p-3.5 rounded-[3px] border text-left transition-colors group min-w-0',
                         active
                           ? 'bg-[#181817] text-white border-[#181817]'
                           : 'bg-white text-[#181817] border-[#DFDAD0] hover:border-[#181817]/40'
@@ -357,9 +357,9 @@ export const LoginPage: React.FC = () => {
                       required
                     />
                   </div>
-                  <Button type="submit" size="lg" className="w-full justify-between mt-1">
-                    <span>Open {edition.toUpperCase()} as {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}</span>
-                    <ArrowUpRight className="h-4 w-4" />
+                  <Button type="submit" size="lg" className="w-full justify-between mt-1 px-4 sm:px-6 text-[12.5px] sm:text-[13.5px]">
+                    <span className="truncate">Open {edition.toUpperCase()} as {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" />
                   </Button>
                 </div>
               </form>

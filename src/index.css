@@ -57,8 +57,10 @@
   }
 
   html,
-  body {
-    overflow-x: hidden;
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
     @apply bg-background text-foreground font-sans antialiased;
     line-height: 1.5;
   }

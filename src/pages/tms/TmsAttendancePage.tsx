@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Copy, Lock, Search, Send } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { Pagination } from '@/components/shared/Pagination';
 import { AttendanceRing } from '@/components/shared/StudioPrimitives';
 import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
@@ -13,6 +14,8 @@ export const TmsAttendancePage: React.FC = () => {
   const [date, setDate] = useState(TMS_TODAY);
   const [batchFilter, setBatchFilter] = useState('batch-12-com');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
   const [sharePreview, setSharePreview] = useState<string | null>(null);
 
   const canMark = state.activeRole === 'admin' || state.activeRole === 'teacher';
@@ -27,6 +30,13 @@ export const TmsAttendancePage: React.FC = () => {
       .filter((s) => !q || s.fullName.toLowerCase().includes(q) || String(s.rollNo).includes(q))
       .map((stu) => ({ stu, entry: getEntry(stu.id) }));
   }, [state.students, state.attendance, batchFilter, search, date]);
+
+  const PAGE_SIZE = 25;
+  const visibleRows = useMemo(() => {
+    if (showAll) return rows;
+    const safePage = Math.min(page, Math.max(1, Math.ceil(rows.length / PAGE_SIZE)));
+    return rows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  }, [rows, page, showAll]);
 
   const absentees = rows.filter((r) => r.entry?.status === 'absent');
 
@@ -120,9 +130,9 @@ export const TmsAttendancePage: React.FC = () => {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-2.5" />
-          <Input className="pl-9 bg-surface" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search student or roll number..." />
+          <Input className="pl-9 bg-surface" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search student or roll number..." />
         </div>
-        <Select className="sm:w-56 bg-surface" value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)}>
+        <Select className="sm:w-56 bg-surface" value={batchFilter} onChange={(e) => { setBatchFilter(e.target.value); setPage(1); }}>
           <option value="all">All 100 Students</option>
           {state.batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </Select>
@@ -143,7 +153,7 @@ export const TmsAttendancePage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {rows.map(({ stu, entry }) => {
+              {visibleRows.map(({ stu, entry }) => {
                 const status = entry?.status || 'present';
                 const btns: { k: TmsAttendanceStatus; label: string; cls: string }[] = [
                   { k: 'present', label: 'P', cls: 'bg-verdigris text-white border-verdigris' },
@@ -211,6 +221,14 @@ export const TmsAttendancePage: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          total={rows.length}
+          page={page}
+          pageSize={PAGE_SIZE}
+          showAll={showAll}
+          onPageChange={setPage}
+          onToggleShowAll={() => setShowAll((v) => !v)}
+        />
       </Card>
 
       <Modal

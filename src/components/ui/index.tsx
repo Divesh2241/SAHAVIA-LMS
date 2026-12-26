@@ -53,7 +53,7 @@ Button.displayName = 'Button';
 export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...props }) => (
   <div
     className={cn(
-      'rounded-[4px] border border-border bg-surface text-foreground',
+      'rounded-[4px] border border-border bg-surface text-foreground min-w-0 max-w-full',
       className
     )}
     {...props}
@@ -61,15 +61,15 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className
 );
 
 export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...props }) => (
-  <div className={cn('px-5 py-4 border-b border-border flex items-center justify-between gap-3', className)} {...props} />
+  <div className={cn('px-4 sm:px-5 py-3.5 sm:py-4 border-b border-border flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 min-w-0', className)} {...props} />
 );
 
 export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({ className, ...props }) => (
-  <h3 className={cn('text-[14.5px] font-semibold tracking-[-0.02em] text-foreground font-display', className)} {...props} />
+  <h3 className={cn('text-[14.5px] font-semibold tracking-[-0.02em] text-foreground font-display min-w-0', className)} {...props} />
 );
 
 export const CardContent: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className, ...props }) => (
-  <div className={cn('p-5', className)} {...props} />
+  <div className={cn('p-4 sm:p-5 min-w-0', className)} {...props} />
 );
 
 // ---------- BADGE ----------
@@ -169,7 +169,7 @@ export const Modal: React.FC<{
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/60 backdrop-blur-[2px] no-print-bg"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-ink-950/60 backdrop-blur-[2px] no-print-bg"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -182,22 +182,22 @@ export const Modal: React.FC<{
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-border flex items-start justify-between gap-4 no-print">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-border flex items-start justify-between gap-3 no-print">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-semibold text-foreground font-display leading-tight tracking-[-0.025em]">{title}</h2>
-            {subtitle && <p className="text-[12.5px] text-muted-foreground mt-0.5">{subtitle}</p>}
+            <h2 className="text-[16px] sm:text-[17px] font-semibold text-foreground font-display leading-tight tracking-[-0.025em]">{title}</h2>
+            {subtitle && <p className="text-[12px] sm:text-[12.5px] text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-[3px] text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-colors"
+            className="p-1.5 rounded-[3px] text-muted-foreground hover:bg-surface-muted hover:text-foreground transition-colors shrink-0"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto flex-1">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-w-0">{children}</div>
         {footer && (
-          <div className="px-6 py-3.5 border-t border-border bg-surface-muted/45 flex items-center justify-end gap-2.5 no-print">
+          <div className="px-4 sm:px-6 py-3 border-t border-border bg-surface-muted/45 flex flex-wrap items-center justify-end gap-2 no-print">
             {footer}
           </div>
         )}
@@ -213,7 +213,7 @@ export const Tabs: React.FC<{
   onChange: (key: string) => void;
   className?: string;
 }> = ({ tabs, active, onChange, className }) => (
-  <div className={cn('inline-flex items-center gap-0.5 p-1 rounded-[3px] bg-surface-muted border border-border overflow-x-auto max-w-full', className)}>
+  <div className={cn('inline-flex items-center gap-0.5 p-1 rounded-[3px] bg-surface-muted border border-border overflow-x-auto max-w-full w-fit', className)}>
     {tabs.map((tab) => {
       const isActive = tab.key === active;
       return (

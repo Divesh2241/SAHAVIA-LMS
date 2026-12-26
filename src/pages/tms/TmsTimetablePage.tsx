@@ -105,13 +105,13 @@ export const TmsTimetablePage: React.FC = () => {
 
         {/* Interactive 5-Date CLASSES Card */}
         <Card className="overflow-hidden">
-          <div className="px-6 py-4 border-b border-border bg-surface-muted/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="px-4 sm:px-6 py-4 border-b border-border bg-surface-muted/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
               <span className="eyebrow-dot" />
               <span>Classes by Date</span>
             </div>
 
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
               {TMS_UPCOMING_DAYS.map((d) => {
                 const slotsForDay = getSlotsForStudentOnDate(state.timetable, student.id, student.batchId, d.date);
                 const hasSpecial = slotsForDay.some((s) => s.kind === 'extra' || s.kind === 'rescheduled' || s.kind === 'cancelled');
@@ -122,20 +122,20 @@ export const TmsTimetablePage: React.FC = () => {
                     type="button"
                     onClick={() => setSelectedDate(d.date)}
                     className={cn(
-                      'px-3 py-2 rounded-[3px] border text-center transition-colors relative min-w-[58px]',
+                      'px-1 sm:px-3 py-2 rounded-[3px] border text-center transition-colors relative min-w-0 sm:min-w-[58px]',
                       active
                         ? 'bg-ink text-white border-ink dark:bg-copper dark:border-copper'
                         : 'bg-surface text-foreground border-border hover:border-ink/40'
                     )}
                   >
-                    <div className={cn('text-[10px] uppercase tracking-[0.06em] font-semibold', active ? 'text-white/70' : 'text-muted-foreground')}>
+                    <div className={cn('text-[9.5px] sm:text-[10px] uppercase tracking-[0.04em] sm:tracking-[0.06em] font-semibold', active ? 'text-white/70' : 'text-muted-foreground')}>
                       {d.dayShort}
                     </div>
-                    <div className="font-display text-[17px] font-medium leading-tight mt-0.5 tabular-nums">{d.dayNum}</div>
+                    <div className="font-display text-[15px] sm:text-[17px] font-medium leading-tight mt-0.5 tabular-nums">{d.dayNum}</div>
                     {hasSpecial && (
                       <span
                         className={cn(
-                          'absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full',
+                          'absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-1.5 w-1.5 rounded-full',
                           active ? 'bg-[#E8A985]' : 'bg-copper'
                         )}
                         title="Extra or rescheduled class"

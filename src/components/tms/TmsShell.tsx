@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -17,10 +17,12 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/shared/BrandLogo';
-import { TmsMobileApp } from '@/components/tms/TmsMobileApp';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { useTms } from '@/store/TmsContext';
 import { TmsRole } from '@/data/tmsSeed';
 import { cn, getInitials } from '@/lib/utils';
+
+const TmsMobileApp = lazy(() => import('@/components/tms/TmsMobileApp').then((m) => ({ default: m.TmsMobileApp })));
 
 const TMS_NAV: Record<TmsRole, { label: string; to: string; icon: React.FC<{ className?: string }>; end?: boolean }[]> = {
   admin: [
@@ -165,22 +167,23 @@ export const TmsShell: React.FC = () => {
       )}
 
       <div className="min-h-screen lg:pl-[248px] min-w-0 flex flex-col">
-        {/* Clean Architectural Topbar */}
-        <header className="h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-5 sm:px-8 flex items-center justify-between gap-4 no-print">
-          <div className="flex items-center gap-3 min-w-0">
-            <button onClick={() => setMobileOpen(true)} className="lg:hidden p-2 -ml-2 rounded-[3px] hover:bg-surface-muted">
+        {/* Clean Mobile-First Architectural Topbar */}
+        <header className="h-14 sm:h-16 sticky top-0 z-30 bg-[#F3EFE8] dark:bg-[#1A1A19] border-b border-border px-3 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 no-print min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+            <button onClick={() => setMobileOpen(true)} className="lg:hidden p-1.5 -ml-1 rounded-[3px] hover:bg-surface-muted shrink-0" aria-label="Open menu">
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2 min-w-0">
               <span className="eyebrow-dot hidden sm:inline-block" />
-              <span className="font-display text-[15px] font-medium tracking-[-0.02em] text-foreground truncate">
-                {userInfo.sub} Workspace
+              <span className="font-display text-[14px] sm:text-[15px] font-medium tracking-[-0.02em] text-foreground truncate">
+                {userInfo.sub}
+                <span className="hidden sm:inline"> Workspace</span>
               </span>
             </div>
-            <span className="stamp-demo hidden sm:inline-flex">Demo</span>
+            <span className="stamp-demo hidden md:inline-flex">Demo</span>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <select
               aria-label="Switch demo role"
               value={state.activeRole}
@@ -188,12 +191,12 @@ export const TmsShell: React.FC = () => {
                 setRole(e.target.value as TmsRole);
                 navigate('/tms');
               }}
-              className="h-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface px-3 text-[13px] font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-copper"
+              className="h-8 sm:h-9 rounded-[3px] border border-stonebg-400 dark:border-border bg-white dark:bg-surface px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-copper max-w-[116px] sm:max-w-none"
             >
-              <option value="admin">View as Admin</option>
-              <option value="teacher">View as Teacher</option>
-              <option value="student">View as Student</option>
-              <option value="parent">View as Parent</option>
+              <option value="admin">Admin</option>
+              <option value="teacher">Teacher</option>
+              <option value="student">Student</option>
+              <option value="parent">Parent</option>
             </select>
 
             <button
@@ -202,7 +205,8 @@ export const TmsShell: React.FC = () => {
                 setFullScreenMobile(false);
                 setPhonePreviewOpen(true);
               }}
-              className="h-9 px-3.5 rounded-[3px] bg-copper hover:bg-copper-600 text-white text-[13px] font-medium inline-flex items-center gap-2 transition-colors"
+              className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-[3px] bg-copper hover:bg-copper-600 text-white text-[12px] sm:text-[13px] font-medium inline-flex items-center gap-1.5 sm:gap-2 transition-colors shrink-0"
+              aria-label="Open Mobile App View"
             >
               <Smartphone className="h-4 w-4" />
               <span className="hidden sm:inline">Mobile View</span>
@@ -211,9 +215,13 @@ export const TmsShell: React.FC = () => {
           </div>
         </header>
 
-        {/* Generous Breathable Canvas */}
-        <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-8">
-          <Outlet />
+        {/* Generous Breathable Mobile-Safe Canvas */}
+        <main className="flex-1 w-full max-w-[1160px] mx-auto px-3.5 sm:px-8 py-5 sm:py-8 min-w-0">
+          <ErrorBoundary scope="tms">
+            <Suspense fallback={<div className="py-12 text-center text-[13px] text-muted-foreground">Loading...</div>}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
 
@@ -258,7 +266,9 @@ export const TmsShell: React.FC = () => {
             {!fullScreenMobile && (
               <div className="hidden sm:flex absolute top-2 left-1/2 -translate-x-1/2 z-20 w-24 h-5 rounded-full bg-[#111110] pointer-events-none" />
             )}
-            <TmsMobileApp onClose={() => setPhonePreviewOpen(false)} />
+            <Suspense fallback={<div className="h-full w-full flex items-center justify-center bg-[#F3EFE8] text-xs">Loading app...</div>}>
+              <TmsMobileApp onClose={() => setPhonePreviewOpen(false)} />
+            </Suspense>
           </div>
         </div>
       )}

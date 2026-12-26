@@ -37,8 +37,8 @@ const ClassesDateBox: React.FC<{
 
   return (
     <Card className="overflow-hidden">
-      <div className="px-6 py-4 border-b border-border bg-surface-muted/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-0.5">
+      <div className="px-4 sm:px-6 py-4 border-b border-border bg-surface-muted/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
+        <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
             <span className="eyebrow-dot" />
             <span>Classes</span>
@@ -48,7 +48,7 @@ const ClassesDateBox: React.FC<{
           </div>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full sm:w-auto min-w-0">
           {TMS_UPCOMING_DAYS.map((d) => {
             const daySlots = getSlotsForStudentOnDate(timetable, student.id, student.batchId, d.date);
             const hasSpecial = daySlots.some((s) => s.kind === 'extra' || s.kind === 'rescheduled' || s.kind === 'cancelled');
@@ -59,21 +59,21 @@ const ClassesDateBox: React.FC<{
                 type="button"
                 onClick={() => setPickedDate(d.date)}
                 className={cn(
-                  'relative px-3.5 py-2 rounded-[3px] border text-center transition-colors min-w-[60px] shrink-0',
+                  'relative px-1 sm:px-3.5 py-2 rounded-[3px] border text-center transition-colors min-w-0 sm:min-w-[58px]',
                   active
                     ? 'bg-ink text-white border-ink dark:bg-copper dark:border-copper'
                     : 'bg-surface text-foreground border-border hover:border-ink/40'
                 )}
               >
-                <div className={cn('text-[10px] uppercase tracking-[0.06em] font-semibold', active ? 'text-white/70' : 'text-muted-foreground')}>
+                <div className={cn('text-[9.5px] sm:text-[10px] uppercase tracking-[0.04em] sm:tracking-[0.06em] font-semibold', active ? 'text-white/70' : 'text-muted-foreground')}>
                   {d.dayShort}
                 </div>
-                <div className="font-display text-[17px] font-medium leading-tight mt-0.5 tabular-nums">
+                <div className="font-display text-[15px] sm:text-[17px] font-medium leading-tight mt-0.5 tabular-nums">
                   {d.dayNum}
                 </div>
                 {hasSpecial && (
                   <span
-                    className={cn('absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full', active ? 'bg-[#E8A985]' : 'bg-copper')}
+                    className={cn('absolute top-1 right-1 sm:top-1.5 sm:right-1.5 h-1.5 w-1.5 rounded-full', active ? 'bg-[#E8A985]' : 'bg-copper')}
                     title="Extra or rescheduled class"
                   />
                 )}
@@ -85,7 +85,7 @@ const ClassesDateBox: React.FC<{
 
       <div className="divide-y divide-border">
         {slots.length === 0 ? (
-          <div className="px-6 py-9 text-center text-[13.5px] text-muted-foreground">
+          <div className="px-4 sm:px-6 py-9 text-center text-[13.5px] text-muted-foreground">
             No classes scheduled on this day.
           </div>
         ) : (
@@ -93,7 +93,7 @@ const ClassesDateBox: React.FC<{
             <div
               key={sl.id}
               className={cn(
-                'px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+                'px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0',
                 sl.kind === 'extra' && 'bg-copper-50/45 dark:bg-copper/10',
                 sl.kind === 'cancelled' && 'opacity-60'
               )}
@@ -128,7 +128,7 @@ const ClassesDateBox: React.FC<{
         )}
       </div>
 
-      <div className="px-6 py-3 border-t border-border bg-surface-muted/25 flex items-center justify-between text-[12px]">
+      <div className="px-4 sm:px-6 py-3 border-t border-border bg-surface-muted/25 flex flex-wrap items-center justify-between gap-2 text-[12px]">
         <span className="text-muted-foreground inline-flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-copper inline-block" />
           Dot indicates extra or changed class

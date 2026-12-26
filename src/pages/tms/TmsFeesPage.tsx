@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Copy, Printer, Receipt, Search } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
+import { Pagination } from '@/components/shared/Pagination';
 import { Badge, Button, Card, Input, Label, Modal, Select } from '@/components/ui';
 import { useTms } from '@/store/TmsContext';
 import { TmsStudent } from '@/data/tmsSeed';
@@ -11,6 +12,8 @@ export const TmsFeesPage: React.FC = () => {
   const { state, recordFeePayment, sendFeeReminder } = useTms();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
   const [payStu, setPayStu] = useState<TmsStudent | null>(null);
   const [payAmt, setPayAmt] = useState('');
   const [payMode, setPayMode] = useState<'UPI (Demo)' | 'Cash' | 'Cheque'>('Cash');
@@ -32,6 +35,13 @@ export const TmsFeesPage: React.FC = () => {
       return !q || s.fullName.toLowerCase().includes(q) || s.parentName.toLowerCase().includes(q);
     });
   }, [state.students, isParent, state.activeStudentId, search, statusFilter]);
+
+  const PAGE_SIZE = 25;
+  const visibleList = useMemo(() => {
+    if (showAll || isParent) return list;
+    const safePage = Math.min(page, Math.max(1, Math.ceil(list.length / PAGE_SIZE)));
+    return list.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  }, [list, page, showAll, isParent]);
 
   return (
     <div className="space-y-6">
@@ -66,9 +76,9 @@ export const TmsFeesPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-2.5" />
-            <Input className="pl-9 bg-surface" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search student or parent..." />
+            <Input className="pl-9 bg-surface" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search student or parent..." />
           </div>
-          <Select className="sm:w-44 bg-surface" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <Select className="sm:w-44 bg-surface" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
             <option value="all">All Status</option>
             <option value="overdue">Overdue</option>
             <option value="pending">Pending</option>
@@ -90,7 +100,7 @@ export const TmsFeesPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {list.map((stu) => {
+              {visibleList.map((stu) => {
                 const bal = Math.max(0, stu.monthlyFee - stu.feePaid);
                 return (
                   <tr key={stu.id} className="hover:bg-surface-muted/35">
@@ -136,6 +146,16 @@ export const TmsFeesPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+        {!isParent && (
+          <Pagination
+            total={list.length}
+            page={page}
+            pageSize={PAGE_SIZE}
+            showAll={showAll}
+            onPageChange={setPage}
+            onToggleShowAll={() => setShowAll((v) => !v)}
+          />
+        )}
       </Card>
 
       {payStu && (
