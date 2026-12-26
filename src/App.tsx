@@ -8,6 +8,7 @@ import { useApp } from '@/store/AppContext';
 // Lazy-loaded route chunks for fast initial load & scalable bundle growth
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const TmsMobileApp = lazy(() => import('@/components/tms/TmsMobileApp').then((m) => ({ default: m.TmsMobileApp })));
+const SellbirdDashboard = lazy(() => import('@/pages/sellbird/SellbirdDashboard').then((m) => ({ default: m.SellbirdDashboard })));
 
 // TMS (Tuition Management System — 100 students, Classes 11–12)
 const TmsDashboardPage = lazy(() => import('@/pages/tms/TmsDashboardPage').then((m) => ({ default: m.TmsDashboardPage })));
@@ -84,6 +85,7 @@ export const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/sellbird" element={<SellbirdDashboard />} />
 
         {/* Dedicated Fullscreen Mobile App View */}
         <Route
